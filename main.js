@@ -65,6 +65,25 @@
     return null;
   }
   function disponibles(p) { return (p && p.lotes || []).filter(function (l) { return l.estado === "disponible"; }); }
+  /* Nombre comercial de un proyecto (la misma regla de Fundos 360°, lib/nombreProyecto.ts): un nombre de marca va tal cual
+     («Altos de Rapel», «Bosques de Bucalemu»), uno con artículo lleva «Fundos» («Fundos El Boldal») y el resto «Fundos de»
+     («Fundos de Puerto Varas», «Fundos de Copihue»). partesNombre separa lo de antes para destacar el nombre. */
+  var NOMBRE_DE_MARCA = /^(fundos?|altos|bosques|riberas?|mirador|lomas|valle|campos|praderas|costa|cerros?|parque|haciendas?)(\s|$)/i;
+  function partesNombre(nombre) {
+    var n = String(nombre || "").trim();
+    if (!n || NOMBRE_DE_MARCA.test(n)) return { antes: "", nombre: n };
+    return { antes: /^(el|la|los|las)\s/i.test(n) ? "Fundos" : "Fundos de", nombre: n };
+  }
+  function comercial(nombre) { var q = partesNombre(nombre); return q.antes ? q.antes + " " + q.nombre : q.nombre; }
+  // Nombre del lote para mostrar: el del plano cuando no es su número (Mirador de Vichuquén: «T12», «23-1»)
+  function ln(l) { return l && l.nom ? l.nom : l && l.n; }
+  // Superficie para mostrar de un proyecto: «5.000 m²» o, si los lotes disponibles no miden lo mismo, «Desde 5.300 m²»
+  function superficieTxt(p) {
+    var ms = disponibles(p).map(function (l) { return l.m2 || 5000; });
+    if (!ms.length) return m2(5000);
+    var lo = Math.min.apply(null, ms), hi = Math.max.apply(null, ms);
+    return (lo !== hi ? "Desde " : "") + m2(lo);
+  }
   function desde(p) {
     var d = disponibles(p);
     return d.length ? Math.min.apply(null, d.map(function (l) { return l.precio; })) : 0;
@@ -107,7 +126,7 @@
       if (!info || !Array.isArray(info.disponibles) || !p.lotes || !p.lotes.length) return;
       var mapa = {};
       info.disponibles.forEach(function (x) {
-        if (Array.isArray(x) && x[0] === Math.floor(x[0]) && x[1] >= 100000 && x[1] < 1e10) mapa[x[0]] = { precio: x[1], antes: x[2] > x[1] ? x[2] : null };
+        if (Array.isArray(x) && x[0] === Math.floor(x[0]) && x[1] >= 100000 && x[1] < 1e10) mapa[x[0]] = { precio: x[1], antes: x[2] > x[1] ? x[2] : null, m2: x[3] >= 1000 && x[3] < 1e7 ? Math.round(x[3]) : null };
       });
       var cats = p.categorias = p.categorias || {}, k = 0;
       function categoria(precio, antes) {
@@ -125,6 +144,7 @@
         var m = mapa[l.n];
         l.estado = m ? "disponible" : "vendida";
         l.cat = m ? categoria(m.precio, m.antes) : null;
+        if (m && m.m2) l.m2 = m.m2;   // superficie real del lote (Fundos 360°); sin ella, la del manifiesto o 5.000 m²
       });
       cambio = true;
     });
@@ -137,9 +157,12 @@
     }
     function fin(d) {
       if (listo) return; listo = true;
-      safe(function () { aplicarDisponibilidad(d || guardada()); }, "disponibilidad");
-      prepararLotes();
-      seguir();
+      var datos = d || guardada();
+      sumarPublicados(datos, function () {
+        safe(function () { aplicarDisponibilidad(datos); }, "disponibilidad");
+        prepararLotes();
+        seguir();
+      });
     }
     if (!pedido) return fin(null);
     pedido.then(function (d) {
@@ -148,6 +171,54 @@
     });
     setTimeout(function () { fin(null); }, DISP_ESPERA);
   }
+  /* Proyectos por publicar (B.porPublicar del manifiesto): el sitio los tiene listos, pero solo aparecen cuando Fundos 360°
+     los publica, es decir, cuando su disponibilidad llega con ese proyecto (privado allá = no existe acá). Entonces se carga
+     su plano (lib/planos/<id>.js, aparte para no pesarle a quien no lo ve), sus lotes salen del plano (todos vendidos hasta
+     que la disponibilidad marque los libres) y su tarjeta de «Fundos en todo Chile» (`desde`) deja paso al proyecto completo.
+     Sin respuesta de Fundos 360° ni una guardada, no aparece ninguno. */
+  var PUBLICADOS = [];
+  function cargarScript(src) {
+    return new Promise(function (ok) {
+      var el = document.createElement("script");
+      el.src = src; el.async = true;
+      el.onload = function () { ok(true); };
+      el.onerror = function () { ok(false); };
+      document.head.appendChild(el);
+    });
+  }
+  function sumarPublicados(d, seguir) {
+    var lista = (d && d.proyectos && window.Promise) ? (B.porPublicar || []).filter(function (p) { return p && p.id && d.proyectos[p.id] && !proyecto(p.id); }) : [];
+    if (!lista.length) return seguir();
+    var listo = false;
+    function fin() {
+      if (listo) return; listo = true;
+      safe(function () {
+        lista.forEach(function (p) {
+          var g = (B.planos || {})[p.id];
+          if (!g || !g.lotes) return;   // su plano no cargó: mejor no mostrarlo a medias
+          var base = p.desde ? (B.masProyectos || []).filter(function (h) { return h.id === p.desde; })[0] : null, q = {}, k;
+          if (base) for (k in base) if (k !== "id" && k !== "nombre") q[k] = base[k];
+          for (k in p) q[k] = p[k];
+          if (!q.mapa && q.lat && q.lon) q.mapa = "https://www.google.com/maps/search/?api=1&query=" + q.lat + "," + q.lon;
+          q.emblema = q.emblema || (base && base.id) || p.id;
+          if (!q.destacados && q.datos) q.destacados = q.datos;
+          q.categorias = {};
+          q.sectores = q.sectores || [];
+          q.lotes = Object.keys(g.lotes).map(Number).sort(function (a, b) { return a - b; }).map(function (n) {
+            return { n: n, nom: g.etiquetas && g.etiquetas[n] ? g.etiquetas[n] : null, cat: null, estado: "vendida", m2: 5000 };
+          });
+          proyectos.push(q);
+          PUBLICADOS.push(q);
+          if (base) B.masProyectos = (B.masProyectos || []).filter(function (h) { return h.id !== base.id; });
+        });
+      }, "publicados");
+      seguir();
+    }
+    var v = B.planosVersion ? "?v=" + encodeURIComponent(B.planosVersion) : "";
+    Promise.all(lista.map(function (p) { return cargarScript("lib/planos/" + p.id + ".js" + v); })).then(fin);
+    setTimeout(fin, 5000);
+  }
+
   function precioTxt(l) { return l.precio ? clp(l.precio) : "Vendido"; }
 
   function paintRange(input) {
@@ -463,7 +534,7 @@
     lots.forEach(function (o) {
       var l = o.l, c = cats[l.cat];
       var fill = l.estado === "vendida" ? PLANO.vendida : (c ? c.color : "#C8A165");
-      var aria = "Lote " + l.n + ", " + ESTADO[l.estado].toLowerCase() + (l.precio && l.estado !== "vendida" ? ", " + clp(l.precio) : "");
+      var aria = "Lote " + ln(l) + ", " + ESTADO[l.estado].toLowerCase() + (l.precio && l.estado !== "vendida" ? ", " + clp(l.precio) : "");
       s.push('<path class="lot st-' + l.estado + '" style="--c:' + fill + '" data-n="' + l.n + '" tabindex="-1" role="button" aria-label="' + esc(aria) + '" d="' + o.d + '"/>');
     });
     s.push("</g>");
@@ -490,16 +561,16 @@
     // Pins: disponible = disco blanco con el color de su precio; vendida = cápsula discreta "V · n"
     s.push('<g class="pl-pins" aria-hidden="true">');
     lots.forEach(function (o) {
-      var l = o.l, n = l.n, c = cats[l.cat];
+      var l = o.l, n = l.n, t = esc(ln(l)), k = String(ln(l)).length, c = cats[l.cat];
       var st = 'style="transform:translate(' + o.cx + "px," + o.cy + "px) scale(var(--u,1))" + (c ? ";--c:" + c.color : "") + '"';
       if (l.estado === "vendida") {
-        var two = String(n).length > 1, w = two ? 36 : 30;
+        var w = 24 + 6 * k;
         s.push('<g class="pin pin-vendida" data-n="' + n + '" ' + st + '><rect class="pin-b" x="' + (-w / 2) + '" y="-9" width="' + w + '" height="18" rx="9"/>' +
-          '<text class="pin-v" x="' + (-w / 2 + 9.5) + '">' + PLANO.marcaVendida + '</text><text class="pin-t" x="' + (w / 2 - (two ? 11.5 : 8.5)) + '">' + n + "</text></g>");
+          '<text class="pin-v" x="' + (-w / 2 + 9.5) + '">' + PLANO.marcaVendida + '</text><text class="pin-t" x="' + (w / 2 - 5.5 - 3 * k) + '">' + t + "</text></g>");
         return;
       }
       s.push('<g class="pin pin-' + l.estado + '" data-n="' + n + '" ' + st + '><circle class="pin-sh" r="12.5" cy="1.4"/><circle class="pin-b" r="12"/>' +
-        '<text class="pin-t">' + n + '</text><text class="pin-p" y="22">' + (l.precio ? corto(l.precio) : "") + '</text><g class="pin-fav" transform="translate(10.5 -10.5)"><circle r="6.8"/><path d="' + HEART + '"/></g></g>');
+        '<text class="pin-t' + (k > 2 ? " pin-t-s" : "") + '">' + t + '</text><text class="pin-p" y="22">' + (l.precio ? corto(l.precio) : "") + '</text><g class="pin-fav" transform="translate(10.5 -10.5)"><circle r="6.8"/><path d="' + HEART + '"/></g></g>');
     });
     s.push("</g></svg>");
     return s.join("");
@@ -523,7 +594,7 @@
     var nDisp = disponibles(p).length;
     var nVend = p.lotes.filter(function (l) { return l.estado === "vendida"; }).length;
     var nRes = p.lotes.filter(function (l) { return l.estado === "reservada"; }).length;
-    var h = ['<div class="pl-head"><div><p class="pl-kicker">Plano de loteo</p><p class="pl-name">Fundos de ' + esc(p.nombre) + "</p></div>" +
+    var h = ['<div class="pl-head"><div><p class="pl-kicker">Plano de loteo</p><p class="pl-name">' + esc(comercial(p.nombre)) + "</p></div>" +
       '<p class="pl-stats"><span><b>' + nDisp + "</b> " + (nDisp === 1 ? "disponible" : "disponibles") + "</span>" + (nRes ? "<span><b>" + nRes + "</b> " + (nRes === 1 ? "reservada" : "reservadas") + "</span>" : "") +
       "<span><b>" + nVend + "</b> " + (nVend === 1 ? "vendida" : "vendidas") + "</span><span><b>" + p.lotes.length + "</b> parcelas</span></p></div>"];
     h.push('<ul class="pl-symbols">');
@@ -986,7 +1057,7 @@
       rows.forEach(function (l) {
         var sold = l.estado === "vendida", c = (p.categorias || {})[l.cat];
         h.push('<tr data-n="' + l.n + '"' + (S.sel === l.n ? ' class="is-active"' : "") + ">" +
-          '<td class="t-num">' + l.n + (isFav(p.id, l.n) ? ' <svg class="i t-fav" aria-label="Favorito" role="img"><use href="#i-heart"/></svg>' : "") + "</td>" +
+          '<td class="t-num">' + esc(ln(l)) + (isFav(p.id, l.n) ? ' <svg class="i t-fav" aria-label="Favorito" role="img"><use href="#i-heart"/></svg>' : "") + "</td>" +
           '<td class="t-price">' + (sold ? '<span class="t-muted">—</span>' : '<i class="t-cat" style="--c:' + (c ? c.color : "transparent") + '"></i>' + clp(l.precio)) + "</td>" +
           (hasLista ? '<td class="t-sector">' + (l.lista && !sold ? "<s>" + clp(l.lista) + "</s>" : "") + "</td>" : "") +
           (sameM2 ? "" : '<td class="t-m2">' + m2(l.m2) + "</td>") +
@@ -1102,7 +1173,7 @@
       if (!av.length) return "";
       return '<p class="lot-short-title">Disponibles desde el menor precio</p><div class="lot-short-list">' + av.map(function (l) {
         var c = (p.categorias || {})[l.cat];
-        return '<button type="button" class="lot-pick" data-pick="' + l.n + '"><i class="sw" style="--c:' + (c ? c.color : "#C8A165") + '" aria-hidden="true"></i><span>Lote ' + l.n + "</span><b>" + clp(l.precio) + "</b></button>";
+        return '<button type="button" class="lot-pick" data-pick="' + l.n + '"><i class="sw" style="--c:' + (c ? c.color : "#C8A165") + '" aria-hidden="true"></i><span>Lote ' + ln(l) + "</span><b>" + clp(l.precio) + "</b></button>";
       }).join("") + "</div>";
     }
     function alternatives(l, k) {
@@ -1125,7 +1196,7 @@
       pEmpty.hidden = true;
       pDetail.hidden = false;
       d.project.textContent = p.nombre + " · " + p.region;
-      d.title.textContent = "Lote " + l.n;
+      d.title.textContent = "Lote " + ln(l);
       d.status.textContent = ESTADO[l.estado];
       d.status.setAttribute("data-estado", l.estado);
       d.sector.innerHTML = sold ? "Este lote ya tiene dueño. Estos están disponibles cerca:" : (l.lista ? "Precio anterior <s>" + clp(l.lista) + "</s>" : "Precio de venta");
@@ -1146,13 +1217,13 @@
         d.alts.hidden = !sold;
         d.alts.innerHTML = sold ? alternatives(l, 3).map(function (x) {
           var c = (p.categorias || {})[x.cat];
-          return '<button type="button" class="lot-pick" data-pick="' + x.n + '"><i class="sw" style="--c:' + (c ? c.color : "#C8A165") + '" aria-hidden="true"></i><span>Lote ' + x.n + "</span><b>" + clp(x.precio) + "</b></button>";
+          return '<button type="button" class="lot-pick" data-pick="' + x.n + '"><i class="sw" style="--c:' + (c ? c.color : "#C8A165") + '" aria-hidden="true"></i><span>Lote ' + ln(x) + "</span><b>" + clp(x.precio) + "</b></button>";
         }).join("") : "";
       }
       $("span", d.wa).textContent = sold ? "Consultar por lotes similares" : "Consultar";
       d.wa.href = waHref(sold
-        ? "Hola Fundos, vi que el lote " + l.n + " de " + p.nombre + " está vendido. ¿Me recomiendan uno similar?"
-        : "Hola Fundos, me interesa el lote " + l.n + " de " + p.nombre + " (" + m2(l.m2) + ", " + clp(l.precio) + "). ¿Me pueden dar más información?" + lotLink(p, l));
+        ? "Hola Fundos, vi que el lote " + ln(l) + " de " + p.nombre + " está vendido. ¿Me recomiendan uno similar?"
+        : "Hola Fundos, me interesa el lote " + ln(l) + " de " + p.nombre + " (" + m2(l.m2) + ", " + clp(l.precio) + "). ¿Me pueden dar más información?" + lotLink(p, l));
       d.fav.hidden = sold;
       if (d.casa) d.casa.hidden = sold;
       if (typeof updGuia === "function") updGuia();
@@ -1189,7 +1260,7 @@
       fillPanel(p, l);
       rover(n);
       hideHint();
-      announce("Lote " + l.n + ", " + ESTADO[l.estado].toLowerCase() + (l.estado !== "vendida" ? ", " + clp(l.precio) : ""));
+      announce("Lote " + ln(l) + ", " + ESTADO[l.estado].toLowerCase() + (l.estado !== "vendida" ? ", " + clp(l.precio) : ""));
       if (opts.hash !== false) {
         try { history.replaceState(null, "", "#lote-" + p.id + "-" + n); } catch (e) { /* marco sin historial */ }
       }
@@ -1297,8 +1368,8 @@
       favList.innerHTML = favs.map(function (k) {
         var parts = k.split(":"), p = proyecto(parts[0]), l = p && lotOf(p, +parts[1]);
         if (!l) return "";
-        lines.push("• " + p.nombre + ", lote " + l.n + " (" + m2(l.m2) + ", " + precioTxt(l) + ")" + lotLink(p, l));
-        return '<button type="button" class="fav-chip" data-fav="' + esc(k) + '">' + esc(p.nombre) + " " + l.n + "</button>";
+        lines.push("• " + p.nombre + ", lote " + ln(l) + " (" + m2(l.m2) + ", " + precioTxt(l) + ")" + lotLink(p, l));
+        return '<button type="button" class="fav-chip" data-fav="' + esc(k) + '">' + esc(p.nombre) + " " + ln(l) + "</button>";
       }).join("");
       favSend.href = waHref("Hola Fundos, guardé estos lotes y me gustaría recibir más información:\n" + lines.join("\n"));
       if (favCmp) { favCmp.hidden = favs.length < 2; $("span", favCmp).textContent = "Comparar (" + Math.min(favs.length, 4) + ")"; }
@@ -1328,6 +1399,8 @@
         S.max = Infinity; S.sector = ""; S.nota = ""; S.otros = [];
       }
       checks.forEach(function (c) { c.checked = !!S.est[c.value]; });
+      var b360 = $(".plan-360", root);   // los proyectos sin recorrido 360° (los publicados después) no muestran el botón
+      if (b360) b360.style.display = p.tour || p.entorno ? "" : "none";
       tabs.forEach(function (t) {
         var on = t.getAttribute("data-tab") === id;
         t.setAttribute("aria-selected", on ? "true" : "false");
@@ -1469,8 +1542,8 @@
       var p = P(), l = lotOf(p, +el.getAttribute("data-n"));
       if (!l) return;
       tip.innerHTML = l.estado === "vendida"
-        ? "Lote " + l.n + " · Vendido<small>Haz clic y te mostramos alternativas cerca</small>"
-        : "Lote " + l.n + " · " + clp(l.precio) + "<small>" + ESTADO[l.estado] + " · " + m2(l.m2) + (l.lista ? " · antes " + clp(l.lista) : "") + "</small>";
+        ? "Lote " + ln(l) + " · Vendido<small>Haz clic y te mostramos alternativas cerca</small>"
+        : "Lote " + ln(l) + " · " + clp(l.precio) + "<small>" + ESTADO[l.estado] + " · " + m2(l.m2) + (l.lista ? " · antes " + clp(l.lista) : "") + "</small>";
       tip.hidden = false;
       placeTip(x, y);
     }
@@ -1543,8 +1616,8 @@
       var p = P(), l = lotOf(p, S.sel);
       if (!l) return;
       Visit.prefill(l.estado === "disponible"
-        ? { proyecto: p.nombre, mensaje: "", reserva: { n: l.n, proyecto: p.nombre, detalle: m2(l.m2) + ", " + precioTxt(l) }, scroll: true }
-        : { proyecto: p.nombre, mensaje: "Me interesa el lote " + l.n + " de " + p.nombre + ". Avísenme si se libera.", scroll: true });
+        ? { proyecto: p.nombre, mensaje: "", reserva: { n: ln(l), proyecto: p.nombre, detalle: m2(l.m2) + ", " + precioTxt(l) }, scroll: true }
+        : { proyecto: p.nombre, mensaje: "Me interesa el lote " + ln(l) + " de " + p.nombre + ". Avísenme si se libera.", scroll: true });
       closeSheet(true);
     });
     d.fav.addEventListener("click", function () { if (S.sel != null) toggleFav(S.id, S.sel); });
@@ -1579,14 +1652,14 @@
       if (!cuotas) {
         rows = fila("Reserva", "incluye notaría y Conservador", clp(RESERVA)) + fila("Al escriturar", "valor de la parcela", clp(v)) + fila("Total", "", clp(v + RESERVA), "is-total");
         pg.nota.textContent = "Sin gastos adicionales de escritura.";
-        msg = "Hola Fundos, simulé el lote " + l.n + " de " + p.nombre + " (" + clp(v) + ") al contado: reserva de " + clp(RESERVA) + " con gastos de escritura incluidos. ¿Me pueden asesorar?";
+        msg = "Hola Fundos, simulé el lote " + ln(l) + " de " + p.nombre + " (" + clp(v) + ") al contado: reserva de " + clp(RESERVA) + " con gastos de escritura incluidos. ¿Me pueden asesorar?";
       } else {
         var i = +fin.tasaMensual || 0, pie = v * PG.pie / 100, f = v - pie;
         var cuota = i ? f * i / (1 - Math.pow(1 + i, -PG.n)) : f / PG.n;
         rows = fila("Reserva", "incluye notaría y Conservador", clp(RESERVA)) + fila("Pie al escriturar", pct(PG.pie) + " del valor", clp(pie)) +
           fila(PG.n + " cuotas de", "aprox., tasa " + pct((i * 100).toFixed(1)) + " mensual", clp(cuota), "is-cuota") + fila("Total aprox.", "", clp(RESERVA + pie + cuota * PG.n), "is-total");
         pg.nota.textContent = "Cuota referencial; las condiciones se evalúan caso a caso.";
-        msg = "Hola Fundos, simulé el lote " + l.n + " de " + p.nombre + " (" + clp(v) + ") con pie de " + pct(PG.pie) + " y " + PG.n + " cuotas de aprox. " + clp(cuota) + ". ¿Me pueden asesorar?";
+        msg = "Hola Fundos, simulé el lote " + ln(l) + " de " + p.nombre + " (" + clp(v) + ") con pie de " + pct(PG.pie) + " y " + PG.n + " cuotas de aprox. " + clp(cuota) + ". ¿Me pueden asesorar?";
       }
       pg.dl.innerHTML = rows;
       pg.wa.href = waHref(msg);
@@ -1810,7 +1883,7 @@
       chips.hidden = pool.length <= CMP_MAX;
       chips.innerHTML = pool.length > CMP_MAX ? '<p>Elige hasta ' + CMP_MAX + " lotes</p>" + pool.map(function (k) {
         var x = itemDe(k);
-        return x ? '<button type="button" class="cmp-chip" data-cmp-chip="' + esc(k) + '" aria-pressed="' + (cmpSel.indexOf(k) >= 0) + '">' + esc(x.p.nombre) + " " + x.l.n + "</button>" : "";
+        return x ? '<button type="button" class="cmp-chip" data-cmp-chip="' + esc(k) + '" aria-pressed="' + (cmpSel.indexOf(k) >= 0) + '">' + esc(x.p.nombre) + " " + ln(x.l) + "</button>" : "";
       }).join("") : "";
       // Tabla
       var disp = items.filter(function (x) { return !vendido(x.l); });
@@ -1824,8 +1897,8 @@
       var head = items.map(function (x, i) {
         return '<th scope="col" class="cmp-col' + (vendido(x.l) ? " is-off" : "") + '"><div class="cmp-card">' + miniPlano(x.p, x.l, i) +
           '<p class="cmp-proy">' + esc(x.p.nombre) + " · " + esc(x.p.region) + "</p>" +
-          '<p class="cmp-lote">Lote ' + x.l.n + ' <span class="cmp-est" data-estado="' + x.l.estado + '">' + ESTADO[x.l.estado] + "</span></p>" +
-          (comp || items.length < 2 ? "" : '<button type="button" class="cmp-quitar" data-cmp-quitar="' + esc(x.k) + '" aria-label="Quitar el lote ' + x.l.n + ' de la comparación">' + ico("close") + "</button>") +
+          '<p class="cmp-lote">Lote ' + ln(x.l) + ' <span class="cmp-est" data-estado="' + x.l.estado + '">' + ESTADO[x.l.estado] + "</span></p>" +
+          (comp || items.length < 2 ? "" : '<button type="button" class="cmp-quitar" data-cmp-quitar="' + esc(x.k) + '" aria-label="Quitar el lote ' + ln(x.l) + ' de la comparación">' + ico("close") + "</button>") +
           "</div></th>";
       }).join("");
       function fila(t, celdas, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : "") + '><th scope="row">' + t + "</th>" + celdas.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }
@@ -1935,7 +2008,7 @@
       if (d.casa) d.casa.classList.toggle("is-guia", !!ok);
       if (!S.guia) return;
       gPaso.textContent = ok ? "Paso 2 de 2" : "Paso 1 de 2";
-      gTxt.textContent = ok ? "Lote " + l.n + " elegido. Toca «Diseñar mi fundo aquí» para ubicar tu casa en 3D."
+      gTxt.textContent = ok ? "Lote " + ln(l) + " elegido. Toca «Diseñar mi fundo aquí» para ubicar tu casa en 3D."
         : l && l.estado === "vendida" ? "Ese lote está vendido: elige uno disponible para diseñar tu fundo."
         : "Elige tu parcela: toca un lote disponible en el plano.";
     }
@@ -2383,6 +2456,22 @@
         s += L("M44 102h152", 0.7);
         return s + ave(160, 44) + ave(170, 39, 0.8);
       },
+      // Proyectos nuevos de Fundos (2026-12): boldos en los lomajes del secano costero; la laguna y el cerro del mirador
+      "el-boldal": function () {
+        var s = sol(124, 84, 40);
+        s += L("M34 98c20-10 38-14 56-10s28 10 48 6 40-14 68-6", 1.2);
+        s += L("M40 104h160", 1.1);
+        s += copa(92, 98, 44) + copa(70, 99, 28) + copa(152, 96, 34);
+        return s + ave(176, 50) + ave(186, 45, 0.8);
+      },
+      "mirador-vichuquen": function () {
+        var s = sol(132, 82, 38);
+        s += L("M34 88c16-14 32-30 50-30 10 0 16 8 22 16", 1.3);
+        s += L("M64 58h16M72 58v-9M66 49h12", 1);
+        s += L("M36 92h168", 1.2) + L("M108 98h60M124 104h46M92 104h20", 0.9);
+        s += juncos(178, 92) + juncos(188, 92) + pino(50, 92, 22);
+        return s + ave(158, 50) + ave(168, 45, 0.8);
+      },
       "puerto-montt": function () {
         var s = L("M74 84a46 46 0 0 1 92 0", 1.3, T);
         s += L("M46 96h60M140 96h56", 1.1);
@@ -2448,7 +2537,7 @@
     var pts = [];
     proyectos.forEach(function (p) {
       var m = /query=(-?[\d.]+),(-?[\d.]+)/.exec(p.mapa || "");
-      if (m && p.lotes && p.lotes.length) pts.push({ id: p.id, corto: p.nombre, nombre: "Fundos de " + p.nombre, lat: +m[1], lon: +m[2], main: true, p: p });
+      if (m && p.lotes && p.lotes.length) pts.push({ id: p.id, corto: p.nombre, nombre: comercial(p.nombre), lat: +m[1], lon: +m[2], main: true, p: p });
     });
     hs.forEach(function (h) { if (h.lat && h.lon) pts.push({ id: h.id, corto: h.nombre.replace(/^Fundos de /, ""), nombre: h.nombre, lat: h.lat, lon: h.lon, h: h }); });
     pts.forEach(function (p) { p.xy = xy(p.lat, p.lon); p.reg = region(p.xy); });
@@ -2456,6 +2545,7 @@
     if (!pts.length) return false;
     var cods = pts.map(function (p) { return p.reg.cod; });
     function porId(id) { return pts.filter(function (q) { return q.id === id; })[0]; }
+    function embl(q) { return q.main && q.p.emblema ? q.p.emblema : q.id; }   // un proyecto publicado usa el emblema de su tarjeta
     function ringD(ring) { return "M" + ring.map(function (q) { return q[0] + " " + q[1]; }).join("L") + "Z"; }
     function lat(p) { return Math.abs(p.lat).toFixed(1).replace(".", ",") + "°S"; }
     function rn(p) { return { 7: "Región del Maule", 8: "Región del Biobío", 13: "Región Metropolitana" }[p.reg.cod] || "Región de " + p.reg.nombre; }
@@ -2508,8 +2598,8 @@
 
     // Galería de norte a sur agrupada por región, con el emblema de cada fundo (pedido del cliente)
     function tile(p) {
-      var art = '<span class="mch-art">' + EMB(p.id) + (p.main ? '<span class="mch-sello"><svg class="i" aria-hidden="true"><use href="#i-360"/></svg>Plano y recorrido 360°</span>' : "") +
-        '<span class="emb-pre">Fundos de</span><span class="emb-n">' + esc(p.corto) + "</span></span>";
+      var art = '<span class="mch-art">' + EMB(embl(p)) + (p.main ? '<span class="mch-sello"><svg class="i" aria-hidden="true"><use href="#i-' + (p.p.tour ? "360" : "map") + '"/></svg>' + (p.p.tour ? "Plano y recorrido 360°" : "Plano y precios en línea") + "</span>" : "") +
+        (partesNombre(p.corto).antes ? '<span class="emb-pre">' + esc(partesNombre(p.corto).antes) + "</span>" : "") + '<span class="emb-n">' + esc(p.corto) + "</span></span>";
       return '<li class="mch-tile' + (p.main ? " is-main" : "") + '" data-p="' + esc(p.id) + '"><button type="button" class="mch-tile-b" aria-controls="fundos-ficha" aria-label="' + esc(p.nombre + ": ver ficha y fotos") + '">' + art +
         '<span class="mch-info" aria-hidden="true">Ver ficha →</span></button>' +
         '<p class="mch-tile-sub"><b>' + esc(p.corto) + "</b>" + esc(p.reg.nombre) + "</p></li>";
@@ -2543,19 +2633,19 @@
       var ico = function (n, cls) { return '<svg class="i' + (cls ? " " + cls : "") + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
       var g0 = gal[0];
       var hero = '<div class="py-hero' + (g0 ? "" : " is-emb") + '">' +
-        (g0 ? '<img src="' + esc(g0.src) + '" alt="' + esc(g0.alt) + '" decoding="async">' : '<div class="mf-emb" aria-hidden="true">' + EMB(p.id) + "</div>") +
+        (g0 ? '<img src="' + esc(g0.src) + '" alt="' + esc(g0.alt) + '" decoding="async">' : '<div class="mf-emb" aria-hidden="true">' + EMB(embl(p)) + "</div>") +
         '<div class="py-hero-in"><p class="kicker">' + esc([rn(p), x.zona].filter(Boolean).join(" · ")) + " · " + lat(p) + "</p>" +
-        '<h3 class="mf-t">Fundos de <em>' + esc(p.corto) + "</em></h3>" + (!p.main && x.lema ? '<p class="mf-lema">' + esc(x.lema) + "</p>" : "") +
+        '<h3 class="mf-t">' + (partesNombre(p.corto).antes ? esc(partesNombre(p.corto).antes) + " " : "") + "<em>" + esc(p.corto) + "</em></h3>" + (!p.main && x.lema ? '<p class="mf-lema">' + esc(x.lema) + "</p>" : "") +
         '<p class="py-desc">' + esc((p.main ? x.descripcion || x.resumen : x.descripcion) || "").replace(/^Fundos de [^:]+: /, "") + "</p></div>" +
         (g0 ? '<p class="py-cred" data-mf-cap><span>' + esc(g0.alt) + "</span>" + (g0.credito ? "<span>" + esc(g0.credito) + "</span>" : "") + "</p>" +
           '<button class="py-zoom" type="button" data-mf-zoom aria-label="Ver las fotos en grande">' + ico("expand") + "<span>Ver en grande</span>" +
           (gal.length > 1 ? '<small data-mf-zoom-n>1/' + gal.length + "</small>" : "") + "</button>" : "") + "</div>";
-      var mini = gal.length > 1 ? '<div class="mf-mini" role="group" aria-label="Fotos de Fundos de ' + esc(p.corto) + '">' + gal.map(function (g, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(g.alt) + '"><img src="' + esc(g.mini || g.src) + '" alt="" loading="lazy" decoding="async"></button>'; }).join("") + "</div>"
+      var mini = gal.length > 1 ? '<div class="mf-mini" role="group" aria-label="Fotos de ' + esc(comercial(p.corto)) + '">' + gal.map(function (g, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(g.alt) + '"><img src="' + esc(g.mini || g.src) + '" alt="" loading="lazy" decoding="async"></button>'; }).join("") + "</div>"
         : (g0 ? "" : '<p class="mf-pronto">' + ico("sparkle") + "Fotos del proyecto: próximamente</p>");
       var stats = p.main
         ? '<dl class="py-stats">' + (d.desde ? "<div><dt>Desde</dt><dd>" + clp(d.desde) + "</dd></div>" : "") +
           "<div><dt>Disponibles</dt><dd>" + d.n + " <small>de " + x.lotes.length + "</small></dd></div>" +
-          "<div><dt>Parcelas</dt><dd>" + m2(x.lotes.length && x.lotes[0].m2 ? x.lotes[0].m2 : 5000) + "</dd></div>" +
+          "<div><dt>Parcelas</dt><dd>" + superficieTxt(x) + "</dd></div>" +
           "<div><dt>Reserva</dt><dd>" + clp(RESERVA) + ' <small class="fact-nota">incluye escritura</small></dd></div></dl>'
         : '<dl class="py-stats"><div><dt>Región</dt><dd>' + esc(p.reg.nombre) + "</dd></div><div><dt>Ubicación</dt><dd>" + esc(x.zona || "") + "</dd></div><div><dt>Latitud</dt><dd>" + lat(p) + "</dd></div><div><dt>Parcelas</dt><dd>" + m2(5000) + "</dd></div></dl>";
       var cars = p.main ? (x.caracteristicas || (x.destacados || []).map(function (t) { return { icono: "check", titulo: t }; })) : (x.datos || []).map(function (t) { return { icono: "check", titulo: t }; });
@@ -3453,7 +3543,7 @@
       selP.value = S.p.id;
       var ls = lotes(S.p);
       selL.innerHTML = ls.map(function (l) {
-        return '<option value="' + l.n + '">Lote ' + l.n + (l.m2 !== 5000 ? " · " + m2(l.m2) : "") + (l.estado === "reservada" ? " (reservado)" : "") + "</option>";
+        return '<option value="' + l.n + '">Lote ' + ln(l) + (l.m2 !== 5000 ? " · " + m2(l.m2) : "") + (l.estado === "reservada" ? " (reservado)" : "") + "</option>";
       }).join("");
       var lo = ls.filter(function (l) { return l.n === n; })[0] || ls.filter(function (l) { return l.estado === "disponible"; })[0] || ls[0];
       if (lo) setLote(lo.n);
@@ -4003,7 +4093,7 @@
         el.agroF.textContent = S.agro.cfg.frutales.charAt(0).toUpperCase() + S.agro.cfg.frutales.slice(1);
         el.agroC.textContent = S.agro.cfg.nativo.charAt(0).toUpperCase() + S.agro.cfg.nativo.slice(1);
       }
-      if (el.lbl) el.lbl.textContent = "Lote " + S.lote.n + " · " + m2(S.lote.m2) + " · " + S.p.nombre;
+      if (el.lbl) el.lbl.textContent = "Lote " + ln(S.lote) + " · " + m2(S.lote.m2) + " · " + S.p.nombre;
       var it = S.items[S.sel];
       el.box.hidden = !it;
       if (el.techo) {
@@ -4019,7 +4109,7 @@
         if (document.activeElement !== el.h) el.h.value = Math.round(it.h * 10) / 10;
       }
       var lista = S.items.map(function (x) { return x.nombre.toLowerCase() + " de " + fmt(area(x)) + " m²" + (pisos(x) > 1 ? " (" + pisos(x) + " pisos)" : "") + (x.dos && tipo(x.tipo).techoOp ? " con techo a dos aguas" : ""); });
-      el.wa.href = waHref("Hola Fundos, dibujé mi casa en el lote " + S.lote.n + " de " + S.p.nombre + ": " + (lista.join(", ") || "sin construcciones") +
+      el.wa.href = waHref("Hola Fundos, dibujé mi casa en el lote " + ln(S.lote) + " de " + S.p.nombre + ": " + (lista.join(", ") || "sin construcciones") +
         ". En total " + fmt(tot) + " m² de " + m2(lim) + " permitidos" + (S.agro ? ", y la mitad del terreno con frutales (" + S.agro.cfg.frutales + ") y conservación natural (" + S.agro.cfg.nativo + ")" : "") + ". ¿Me ayudan a evaluarlo?");
     }
 
@@ -4176,6 +4266,35 @@
      Puerto Varas: datos de la portada y mapa del entorno en miniatura
      (las rutas salen de lib/entorno-datos.js, que se carga al acercarse)
      ============================================================= */
+  /* Los proyectos publicados en Fundos 360° (PUBLICADOS, ver sumarPublicados) se suman a lo que en la página está escrito
+     para los tres de siempre: su pestaña en el plano, su opción en «Agenda tu visita», su lugar en «Nuestros proyectos» y
+     su tarjeta en «Cotiza también nuestros otros proyectos». Lo demás (Diseña tu fundo, el formulario de la portada,
+     «Fundos en todo Chile») ya se arma desde la lista de proyectos. */
+  function initPublicados() {
+    if (!PUBLICADOS.length) return;
+    var tabs = $("[data-plan] .tabs"), selV = $("#v-proyecto"), franja = $(".pv-proys ul"), otros = $("#otros-proyectos .otros");
+    var noSe = selV && selV.querySelector('option[value="Aún no lo sé"]');
+    PUBLICADOS.forEach(function (p) {
+      var g = (p.galeria || [])[0], nombre = comercial(p.nombre), lugar = [String(p.region || "").replace(/^Región (de |del )?/, ""), p.zona].filter(Boolean).join(" · ");
+      if (tabs) tabs.insertAdjacentHTML("beforeend", '<button class="tab" role="tab" type="button" aria-selected="false" data-tab="' + esc(p.id) + '">' + esc(p.nombre) + "</button>");
+      if (selV) {
+        var op = document.createElement("option");
+        op.value = p.nombre; op.textContent = p.nombre;
+        selV.insertBefore(op, noSe || null);
+      }
+      if (franja) franja.insertAdjacentHTML("beforeend", '<li><a href="#proyecto-' + esc(p.id) + '" data-pv-proy="' + esc(p.id) + '">' +
+        (g ? '<img src="' + esc(g.mini || g.src) + '" alt="" width="160" height="160" loading="lazy" decoding="async">' : "") +
+        "<span><strong>" + esc(nombre) + "</strong><small>" + esc(String(p.region || "").replace(/^Región (de |del )?/, "")) +
+        ' · desde <b data-proy-desde>—</b> · <b data-proy-disp>0</b> disponibles</small></span></a></li>');
+      if (otros) otros.insertAdjacentHTML("beforeend", '<article class="otro" data-otro="' + esc(p.id) + '">' +
+        (g ? '<figure class="otro-art otro-foto" data-otro-art><img src="' + esc(g.src) + '" width="1600" height="1000" loading="lazy" decoding="async" alt="' + esc(g.alt || nombre) + '">' +
+          '<figcaption><span>' + esc(g.alt || nombre) + "</span></figcaption></figure>" : '<figure class="otro-art" data-otro-art aria-hidden="true">' + EMB(p.emblema || p.id) + "</figure>") +
+        '<div class="otro-b"><p class="otro-meta">' + esc(lugar) + "</p><h3>" + esc(nombre) + '</h3><p class="otro-txt" data-otro-txt>' + esc(p.resumen || p.descripcion || "") + "</p>" +
+        '<dl class="otro-dl"><div><dt>Desde</dt><dd data-otro-desde>—</dd></div><div><dt>Disponibles</dt><dd data-otro-disp>0</dd></div><div><dt>Parcelas</dt><dd>' + esc(superficieTxt(p)) + "</dd></div></dl>" +
+        '<div class="otro-acts"><a class="btn btn-dark" href="#visita" data-otro-cotizar>Cotizar ' + esc(p.nombre) + '</a><a class="btn btn-line" href="#proyecto-' + esc(p.id) + '">Conocer el proyecto</a></div></div></article>');
+    });
+  }
+
   function initPV() {
     var p = proyecto("puerto-varas");
     if (p) {
@@ -4282,6 +4401,7 @@
     window.__fundosBoot = true;
     document.documentElement.classList.add("js");
     safe(initContact, "initContact");
+    safe(initPublicados, "initPublicados");
     safe(initVistas, "initVistas");
     safe(initNav, "initNav");
     safe(initReveals, "initReveals");
