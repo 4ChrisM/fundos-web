@@ -7,7 +7,10 @@ cada lote por su número, servidumbres, agua, camino principal, contorno, la fot
 del PDF con la matriz que la ubica, las categorías de precio de la leyenda y qué lotes
 aparecían disponibles (y a qué precio). Este script lo trae a la web tal cual:
 
-  - lib/planos.js            geometría (coordenadas del PDF, en puntos) + fondo satelital
+  - lib/planos.js            geometría (coordenadas del PDF, en puntos) + fondo satelital de los proyectos de
+                             `proyectos` del manifiesto
+  - lib/planos/<id>.js       la de cada proyecto de `porPublicar` (el sitio lo carga solo si Fundos 360° lo
+                             publicó), con `etiquetas` cuando el lote no se nombra con su número
   - assets/planos/*.webp     fotos satelitales (copiadas de public/planos/)
   - lib/manifest.js          `categorias` (colores y precios de la leyenda) y `lotes`
                              (disponible con su categoría / vendida) de cada proyecto
@@ -24,6 +27,9 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+# Fondos que no pueden ir al sitio: la de El Boldal es una captura de Google Earth (sus términos no permiten usarla en
+# un sitio comercial); ese plano va sin foto.
+SIN_FONDO_WEB = {"el-boldal"}
 OS = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ.parent / "fundos-os"
 
 
@@ -102,10 +108,20 @@ def main():
     categorias = constante(fuente, "CATEGORIAS_PRECIO")
     referencia = constante(fuente, "PLANO_COMERCIAL_REFERENCIA")
 
+    man_txt = (RAIZ / "lib" / "manifest.js").read_text(encoding="utf-8")
+    ini_pp = man_txt.index("porPublicar:")
+    principales = set(re.findall(r'\n        id: "([a-z0-9-]+)"', man_txt[:man_txt.index("masProyectos:")]))
+    por_publicar = re.findall(r'\n      \{ id: "([a-z0-9-]+)"', man_txt[ini_pp:man_txt.index("\n    ],", ini_pp)])
+    faltan = [i for i in sorted(principales) + por_publicar if i not in planos]
+    if faltan:
+        sys.exit("Sin plano en Fundos 360° para: " + ", ".join(faltan))
+
     destino = RAIZ / "assets" / "planos"
     destino.mkdir(parents=True, exist_ok=True)
     web = {}
     for pid, p in planos.items():
+        if pid not in principales and pid not in por_publicar:
+            continue
         q = {"viewBox": p["viewBox"]}
         if p.get("contorno"):
             q["contorno"] = aplanar(p["contorno"])
@@ -115,13 +131,27 @@ def main():
             q["caminoPrincipal"] = aplanar(p["caminoPrincipal"])
             if p.get("caminoPrincipalRelleno"):
                 q["caminoPrincipalRelleno"] = True
-        f = p.get("fondo")
+        f = p.get("fondo") if pid not in SIN_FONDO_WEB else None
         if f:
             nombre = Path(f["src"]).name
             shutil.copyfile(OS / "public" / f["src"].lstrip("/"), destino / nombre)
             q["fondo"] = {"src": "assets/planos/" + nombre, "ancho": f["ancho"], "alto": f["alto"], "matriz": f["matriz"]}
         q["lotes"] = {n: {"d": aplanar(l["d"]), "l": l["l"], "r": l["r"]} for n, l in sorted(p["lotes"].items(), key=lambda kv: int(kv[0]))}
+        if p.get("etiquetas"):
+            q["etiquetas"] = p["etiquetas"]
         web[pid] = q
+
+    # Cada proyecto por publicar, en su propio archivo
+    carpeta = RAIZ / "lib" / "planos"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for pid in por_publicar:
+        (carpeta / (pid + ".js")).write_text(
+            "/* Plano de " + pid + " — GENERADO por tools/planos_fundos360.py desde Fundos 360° (lib/planos/datos.ts). No editar a mano.\n"
+            "   El sitio lo carga solo cuando Fundos 360° publica el proyecto (porPublicar en lib/manifest.js). */\n"
+            "(function () {\n  \"use strict\";\n  var B = window.__BRAND__ = window.__BRAND__ || {};\n  B.planos = B.planos || {};\n  B.planos[" + json.dumps(pid) + "] = "
+            + json.dumps(web.pop(pid), ensure_ascii=False, separators=(",", ":")) + ";\n})();\n",
+            encoding="utf-8")
+        print(pid + ": lib/planos/" + pid + ".js")
 
     js = (
         "/* Planos comerciales de Fundos — GENERADO por tools/planos_fundos360.py desde Fundos 360° (4ChrisM/fundos-os,\n"
@@ -140,6 +170,8 @@ def main():
     man_p = RAIZ / "lib" / "manifest.js"
     man = man_p.read_text(encoding="utf-8")
     for pid, cats in categorias.items():
+        if pid not in principales:
+            continue
         ini = man.index('id: "' + pid + '"')
         fin = man.find('\n        id: "', ini + 10)
         fin = len(man) if fin < 0 else fin

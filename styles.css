@@ -544,6 +544,7 @@ html:not(.js) .plan-zoom { display: none; }
 .pin .pin-sh { fill: rgba(0, 0, 0, .28); }
 .pin .pin-b { fill: #FFFFFF; stroke: var(--c, #C8A165); stroke-width: 3; }
 .pin .pin-t { font-size: 12px; fill: #0A140E; }
+.pin .pin-t-s { font-size: 9px; }   /* etiquetas de 3 o más caracteres (T12, 23-1) */
 .pin-reservada .pin-b { stroke: #8C8474; stroke-dasharray: 3 2; }
 .pin-reservada .pin-t { fill: #5E584E; }
 .pin-vendida .pin-b { fill: rgba(40, 44, 40, .55); stroke: rgba(255, 255, 255, .8); stroke-width: 1; }

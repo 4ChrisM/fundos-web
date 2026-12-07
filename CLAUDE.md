@@ -317,6 +317,25 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   `localStorage` "fundos-disponibilidad" para cuando no responda a tiempo. Sin respuesta ni guardada, quedan los lotes
   del manifiesto (respaldo; `tools/planos_fundos360.py` los sigue escribiendo). Solo responde al origen del sitio: en
   local y en la nube (proxy) usa el respaldo; probar con `page.route` que simule la respuesta.
+- **Proyectos por publicar** (pedido del cliente, 7-dic-2026: «prepara la publicación en la página web, siempre y cuando
+  estén publicados dentro del propio CRM»): `porPublicar` del manifiesto tiene 8 proyectos con los nombres nuevos que eligió
+  Chris (Santo Domingo, Altos de Rapel, Bosques de Bucalemu, Copihue, Bosques de San Fabián, Riberas del Liucura, El Boldal,
+  Mirador de Vichuquén). **Ninguno se ve hasta que Fundos 360° lo publica**: aparece cuando su disponibilidad llega con ese
+  proyecto (allá, un proyecto privado no se informa). Entonces `sumarPublicados()` (main.js, dentro de `conDisponibilidad`,
+  antes de `boot()`) carga su plano (`lib/planos/<id>.js`, uno por proyecto para no pesarle a quien no los ve; los escribe
+  `tools/planos_fundos360.py`, sin la foto de El Boldal, que es de Google Earth), arma sus lotes desde el plano (todos
+  vendidos hasta que la disponibilidad marca los libres, con su superficie real: cuarto lugar de `[n, precio, null, m²]`),
+  lo suma a `proyectos` y quita su tarjeta de «Fundos en todo Chile» (`desde`, de donde toma región, descripción, fotos y
+  ubicación). `initPublicados()` le pone su pestaña en el plano, su opción en «Agenda tu visita», su lugar en «Nuestros
+  proyectos» y su tarjeta en «Cotiza también…»; lo demás (Diseña tu fundo, el formulario de la portada, la ficha) ya se
+  arma desde `proyectos`. Sin respuesta de Fundos 360° ni una guardada, no aparece ninguno. **Nombre comercial**:
+  `comercial()`/`partesNombre()` (la misma regla de Fundos 360°, `lib/nombreProyecto.ts`): un nombre de marca va tal cual
+  («Altos de Rapel»), uno con artículo lleva «Fundos» («Fundos El Boldal») y el resto «Fundos de»; `nombre` del proyecto es
+  el corto (pestañas, formularios). Lotes que no se nombran con su número (Mirador de Vichuquén: «T12», «24-1»): `ln(l)`
+  con las `etiquetas` del plano. Sin recorrido 360°, el botón del plano se esconde. Hasta publicarse, las tarjetas viejas
+  («Fundos de Lago Rapel»…) siguen como están. El Boldal y Mirador de Vichuquén no tienen fotos: su ficha muestra su emblema
+  (escenas nuevas en `EMB`) y «Fotos del proyecto: próximamente». Prueba: `tools/pruebas/publicados.js` (simula la respuesta
+  de Fundos 360°).
 - **Solo el precio real, sin precio anterior tachado** (pedido del cliente, 28-oct-2026): el sitio muestra el precio de
   cada lote y nada más. El `lista` de las `categorias` (el "precio lista" de la leyenda de los PDF, que
   `tools/planos_fundos360.py` sigue escribiendo) se borra en `prepararLotes()` después de que `aplicarDisponibilidad()`
