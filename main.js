@@ -2394,11 +2394,16 @@
     return function (id) { return '<svg class="emb-dib" viewBox="0 0 240 120" aria-hidden="true" focusable="false">' + (E[id] ? E[id]() : "") + "</svg>"; };
   })();
   var EMB_ORN = '<svg class="emb-o" viewBox="0 0 80 10" aria-hidden="true" focusable="false"><path d="M0 5h30M50 5h30" stroke="#C8A165" stroke-width=".8"/><path d="M34 6c2-3 4-4 6-4M40 6c2-3 4-4 6-4M37 7c1-2 3-3 3-5" fill="none" stroke="#C8A165" stroke-width=".9" stroke-linecap="round"/></svg>';
+  // "Fundos de Talca" → ["Fundos de", "Talca"]; "Fundo del Maule" → ["Fundo del", "Maule"] (nombre que eligió el cliente)
+  function partesNombre(n) {
+    var m = /^(Fundos? del?)\s+(.+)$/.exec(n || "");
+    return m ? [m[1], m[2]] : ["Fundos de", n || ""];
+  }
   function mpCard(h) {
     var msg = "Hola Fundos, quiero información del proyecto " + h.nombre + (h.zona ? " (" + h.zona + ")" : "") + ".";
-    var m = /^(Fundos de)\s+(.+)$/.exec(h.nombre || "");
+    var m = partesNombre(h.nombre);
     return '<li class="mp-card" id="mp-' + esc(h.id) + '">' +
-      '<div class="mp-emb">' + EMB(h.id) + '<p class="emb-pre" aria-hidden="true">Fundos de</p><h3 class="emb-n"><span class="sr-only">Fundos de </span>' + esc(m ? m[2] : h.nombre) + "</h3>" + EMB_ORN +
+      '<div class="mp-emb">' + EMB(h.id) + '<p class="emb-pre" aria-hidden="true">' + esc(m[0]) + '</p><h3 class="emb-n"><span class="sr-only">' + esc(m[0]) + ' </span>' + esc(m[1]) + "</h3>" + EMB_ORN +
       (h.lema ? '<p class="emb-l">' + esc(h.lema) + "</p>" : "") + "</div>" +
       '<div class="mp-body">' + (h.estado ? '<span class="mp-estado">' + esc(h.estado) + "</span>" : "") +
       '<p class="mp-k"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>' + esc([h.zona, h.region].filter(Boolean).join(", ")) + "</p>" +
@@ -2448,9 +2453,9 @@
     var pts = [];
     proyectos.forEach(function (p) {
       var m = /query=(-?[\d.]+),(-?[\d.]+)/.exec(p.mapa || "");
-      if (m && p.lotes && p.lotes.length) pts.push({ id: p.id, corto: p.nombre, nombre: "Fundos de " + p.nombre, lat: +m[1], lon: +m[2], main: true, p: p });
+      if (m && p.lotes && p.lotes.length) pts.push({ id: p.id, pre: "Fundos de", corto: p.nombre, nombre: "Fundos de " + p.nombre, lat: +m[1], lon: +m[2], main: true, p: p });
     });
-    hs.forEach(function (h) { if (h.lat && h.lon) pts.push({ id: h.id, corto: h.nombre.replace(/^Fundos de /, ""), nombre: h.nombre, lat: h.lat, lon: h.lon, h: h }); });
+    hs.forEach(function (h) { if (h.lat && h.lon) pts.push({ id: h.id, pre: partesNombre(h.nombre)[0], corto: partesNombre(h.nombre)[1], nombre: h.nombre, lat: h.lat, lon: h.lon, h: h }); });
     pts.forEach(function (p) { p.xy = xy(p.lat, p.lon); p.reg = region(p.xy); });
     pts = pts.filter(function (p) { return p.reg; }).sort(function (a, b) { return b.lat - a.lat; });
     if (!pts.length) return false;
@@ -2509,10 +2514,10 @@
     // Galería de norte a sur agrupada por región, con el emblema de cada fundo (pedido del cliente)
     function tile(p) {
       var art = '<span class="mch-art">' + EMB(p.id) + (p.main ? '<span class="mch-sello"><svg class="i" aria-hidden="true"><use href="#i-360"/></svg>Plano y recorrido 360°</span>' : "") +
-        '<span class="emb-pre">Fundos de</span><span class="emb-n">' + esc(p.corto) + "</span></span>";
+        '<span class="emb-pre">' + esc(p.pre) + '</span><span class="emb-n">' + esc(p.corto) + "</span></span>";
       return '<li class="mch-tile' + (p.main ? " is-main" : "") + '" data-p="' + esc(p.id) + '"><button type="button" class="mch-tile-b" aria-controls="fundos-ficha" aria-label="' + esc(p.nombre + ": ver ficha y fotos") + '">' + art +
         '<span class="mch-info" aria-hidden="true">Ver ficha →</span></button>' +
-        '<p class="mch-tile-sub"><b>' + esc(p.corto) + "</b>" + esc(p.reg.nombre) + "</p></li>";
+        '<p class="mch-tile-sub"><b>' + esc(p.pre === "Fundos de" ? p.corto : p.nombre) + "</b>" + esc(p.reg.nombre) + "</p></li>";
     }
     var ultima = null;
     row.innerHTML = pts.map(function (p) {
@@ -2545,12 +2550,12 @@
       var hero = '<div class="py-hero' + (g0 ? "" : " is-emb") + '">' +
         (g0 ? '<img src="' + esc(g0.src) + '" alt="' + esc(g0.alt) + '" decoding="async">' : '<div class="mf-emb" aria-hidden="true">' + EMB(p.id) + "</div>") +
         '<div class="py-hero-in"><p class="kicker">' + esc([rn(p), x.zona].filter(Boolean).join(" · ")) + " · " + lat(p) + "</p>" +
-        '<h3 class="mf-t">Fundos de <em>' + esc(p.corto) + "</em></h3>" + (!p.main && x.lema ? '<p class="mf-lema">' + esc(x.lema) + "</p>" : "") +
+        '<h3 class="mf-t">' + esc(p.pre) + ' <em>' + esc(p.corto) + "</em></h3>" + (!p.main && x.lema ? '<p class="mf-lema">' + esc(x.lema) + "</p>" : "") +
         '<p class="py-desc">' + esc((p.main ? x.descripcion || x.resumen : x.descripcion) || "").replace(/^Fundos de [^:]+: /, "") + "</p></div>" +
         (g0 ? '<p class="py-cred" data-mf-cap><span>' + esc(g0.alt) + "</span>" + (g0.credito ? "<span>" + esc(g0.credito) + "</span>" : "") + "</p>" +
           '<button class="py-zoom" type="button" data-mf-zoom aria-label="Ver las fotos en grande">' + ico("expand") + "<span>Ver en grande</span>" +
           (gal.length > 1 ? '<small data-mf-zoom-n>1/' + gal.length + "</small>" : "") + "</button>" : "") + "</div>";
-      var mini = gal.length > 1 ? '<div class="mf-mini" role="group" aria-label="Fotos de Fundos de ' + esc(p.corto) + '">' + gal.map(function (g, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(g.alt) + '"><img src="' + esc(g.mini || g.src) + '" alt="" loading="lazy" decoding="async"></button>'; }).join("") + "</div>"
+      var mini = gal.length > 1 ? '<div class="mf-mini" role="group" aria-label="Fotos de ' + esc(p.nombre) + '">' + gal.map(function (g, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="' + esc(g.alt) + '"><img src="' + esc(g.mini || g.src) + '" alt="" loading="lazy" decoding="async"></button>'; }).join("") + "</div>"
         : (g0 ? "" : '<p class="mf-pronto">' + ico("sparkle") + "Fotos del proyecto: próximamente</p>");
       var stats = p.main
         ? '<dl class="py-stats">' + (d.desde ? "<div><dt>Desde</dt><dd>" + clp(d.desde) + "</dd></div>" : "") +

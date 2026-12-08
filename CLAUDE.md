@@ -208,7 +208,9 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   vacía la sección y su enlace del pie no se ven. Desde oct-2026 tiene los 10 proyectos del sitio actual del cliente:
   Santo Domingo, Lago Rapel, Bucalemu, Talca, Retiro, San Fabián de Alico, Cobquecura, Río Liucura, Río Negro y Puerto
   Montt (textos resumidos de su sitio; los nombres antiguos dentro de esos textos, como "Fundo Río Mar" o "La Gran
-  Reserva", no se usan).
+  Reserva", no se usan). **Retiro se llama "Fundo del Maule"** (decisión del cliente, 08-dic-2026; el `id` sigue "retiro",
+  igual que sus fotos y su escena): `partesNombre()` en `main.js` parte el nombre en "Fundos de" / "Fundo del" y el resto,
+  así el emblema dice "FUNDO DEL · MAULE"; un nombre nuevo que no siga "Fundos de …" pasa por ahí.
 - **Mapa "Fundos en todo Chile"** (`[data-mch]` en `#mas-proyectos`, `initMapaChile`; pedido del cliente: "jugar con la
   latitud"; es toda la pestaña Proyectos). Historia: el cliente descartó Chile acostado ("no es representativo") y el
   fondo negro ("opacaba la figura del país"), eligió la paleta **Arena** y después pasó por una "sala de cine" (Chile
