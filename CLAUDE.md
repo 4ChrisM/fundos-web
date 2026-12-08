@@ -208,7 +208,9 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   vacía la sección y su enlace del pie no se ven. Desde oct-2026 tiene los 10 proyectos del sitio actual del cliente:
   Santo Domingo, Lago Rapel, Bucalemu, Talca, Retiro, San Fabián de Alico, Cobquecura, Río Liucura, Río Negro y Puerto
   Montt (textos resumidos de su sitio; los nombres antiguos dentro de esos textos, como "Fundo Río Mar" o "La Gran
-  Reserva", no se usan).
+  Reserva", no se usan). La tarjeta de Retiro ya se llama **"Fundo del Maule"** (cliente, 8-dic-2026; `id` "retiro", sus
+  fotos y su escena siguen igual): como es un nombre de marca, el emblema y la ficha lo muestran entero, sin "FUNDOS DE",
+  igual que cuando se publique desde Fundos 360° (`porPublicar`).
 - **Mapa "Fundos en todo Chile"** (`[data-mch]` en `#mas-proyectos`, `initMapaChile`; pedido del cliente: "jugar con la
   latitud"; es toda la pestaña Proyectos). Historia: el cliente descartó Chile acostado ("no es representativo") y el
   fondo negro ("opacaba la figura del país"), eligió la paleta **Arena** y después pasó por una "sala de cine" (Chile
