@@ -319,8 +319,8 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   local y en la nube (proxy) usa el respaldo; probar con `page.route` que simule la respuesta.
 - **Proyectos por publicar** (pedido del cliente, 7-dic-2026: «prepara la publicación en la página web, siempre y cuando
   estén publicados dentro del propio CRM»): `porPublicar` del manifiesto tiene 8 proyectos con los nombres nuevos que eligió
-  Chris (Santo Domingo, Altos de Rapel, Bosques de Bucalemu, Copihue, Bosques de San Fabián, Riberas del Liucura, El Boldal,
-  Mirador de Vichuquén). **Ninguno se ve hasta que Fundos 360° lo publica**: aparece cuando su disponibilidad llega con ese
+  Chris (Santo Domingo, Altos de Rapel, Bosques de Bucalemu, Fundo del Maule (ex El Retiro; el 7-dic iba a ser «Copihue»),
+  Bosques de San Fabián, Riberas del Liucura, El Boldal, Mirador de Vichuquén). **Ninguno se ve hasta que Fundos 360° lo publica**: aparece cuando su disponibilidad llega con ese
   proyecto (allá, un proyecto privado no se informa). Entonces `sumarPublicados()` (main.js, dentro de `conDisponibilidad`,
   antes de `boot()`) carga su plano (`lib/planos/<id>.js`, uno por proyecto para no pesarle a quien no los ve; los escribe
   `tools/planos_fundos360.py`, sin la foto de El Boldal, que es de Google Earth), arma sus lotes desde el plano (todos
@@ -336,6 +336,15 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   («Fundos de Lago Rapel»…) siguen como están. El Boldal y Mirador de Vichuquén no tienen fotos: su ficha muestra su emblema
   (escenas nuevas en `EMB`) y «Fotos del proyecto: próximamente». Prueba: `tools/pruebas/publicados.js` (simula la respuesta
   de Fundos 360°).
+- **Crédito directo por proyecto** (pedido del cliente, 8-dic-2026, con la propuesta comercial «Cotización y Crédito
+  Directo - Fundo Del Maule»): un proyecto puede traer `credito` en el manifiesto (`{ pie: 0.5, opciones: [{ cuotas: 24,
+  descuento: 0 }, { cuotas: 6, descuento: 0.1 }] }`, hoy solo Fundo del Maule; repite `lib/creditoDirecto.ts` de Fundos
+  360°: si cambia allá, cambia aquí). En el detalle del lote, «Cómo pagarlo» muestra Contado | Crédito directo aunque
+  `financiamiento.habilitado` sea false, sin el pie variable (es fijo) y con una opción por botón (`data-opcion`): reserva,
+  el precio con descuento si la opción lo tiene, el pie, las cuotas sin interés (redondeadas al peso; la última ajusta la
+  diferencia y se dice) y el total, y «Enviarme esta simulación» con esos montos (`creditoDe`, `calcCredito` en `initPlan`).
+  Un proyecto sin `credito` sigue como siempre. Sus tramos de precio (Dorado, Azul, Verde) van en `categorias` de su
+  entrada en `porPublicar`, así el plano los pinta con los colores de la propuesta.
 - **Solo el precio real, sin precio anterior tachado** (pedido del cliente, 28-oct-2026): el sitio muestra el precio de
   cada lote y nada más. El `lista` de las `categorias` (el "precio lista" de la leyenda de los PDF, que
   `tools/planos_fundos360.py` sigue escribiendo) se borra en `prepararLotes()` después de que `aplicarDisponibilidad()`
