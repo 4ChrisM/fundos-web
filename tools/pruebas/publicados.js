@@ -1,8 +1,9 @@
 // Proyectos por publicar (porPublicar del manifiesto): aparecen solo cuando la disponibilidad de Fundos 360° los trae.
-// Simula la respuesta de Fundos 360° (page.route): sin ellos, el sitio queda como siempre; con Copihue, Mirador de
-// Vichuquén y Riberas del Liucura publicados, revisa la pestaña del plano, los lotes y precios en vivo, la superficie,
+// Simula la respuesta de Fundos 360° (page.route): sin ellos, el sitio queda como siempre; con Fundo del Maule, Mirador
+// de Vichuquén y Riberas del Liucura publicados, revisa la pestaña del plano, los lotes y precios en vivo, la superficie,
 // las etiquetas de lote de Vichuquén (T12, 24-1), «Nuestros proyectos», «Cotiza también…», el formulario de visita y
-// «Fundos en todo Chile» (nombre comercial y la tarjeta antigua reemplazada).
+// «Fundos en todo Chile» (nombre comercial y la tarjeta antigua reemplazada), y el crédito directo de Fundo del Maule
+// en «Cómo pagarlo» (los tramos y las cuotas de su propuesta comercial del 2026-12-08).
 const { chromium } = require("playwright");
 const { sinBanner } = require("./_cookies");
 const { vista } = require("./_vista");
@@ -13,7 +14,7 @@ const BASE = {
   marchigue: { disponibles: [[31, 7990000, null, 5000]] },
 };
 const CON_PUBLICADOS = Object.assign({}, BASE, {
-  copihue: { disponibles: [[22, 19990000, null, 5300], [23, 21990000, null, 7800]] },
+  "fundo-del-maule": { disponibles: [[22, 27990000, null, 5300], [23, 27990000, null, 7800], [24, 24990000, null, 5200], [29, 22990000, null, 5180]] },
   "mirador-vichuquen": { disponibles: [[12, 17990000, null, 5000], [112, 45990000, null, 5913]] },
   "riberas-del-liucura": { disponibles: [[45, 15990000, null, 5000]] },
 });
@@ -54,27 +55,51 @@ async function abrir(browser, proyectos, viewport) {
   out.publicados = await p.evaluate(() => ({
     pestanas: [...document.querySelectorAll("[data-plan] .tabs [data-tab]")].map((t) => t.textContent.trim()),
     franja: [...document.querySelectorAll(".pv-proys li strong")].map((x) => x.textContent.trim()),
-    franjaCopihue: (document.querySelector('.pv-proys [data-pv-proy="copihue"] small') || {}).textContent,
+    franjaMaule: (document.querySelector('.pv-proys [data-pv-proy="fundo-del-maule"] small') || {}).textContent,
     otros: [...document.querySelectorAll("#otros-proyectos .otro h3")].map((x) => x.textContent.trim()),
-    otroCopihue: (document.querySelector('#otros-proyectos [data-otro="copihue"] .otro-dl') || {}).textContent,
+    otroMaule: (document.querySelector('#otros-proyectos [data-otro="fundo-del-maule"] .otro-dl') || {}).textContent,
     visita: [...document.querySelectorAll("#v-proyecto option")].map((o) => o.value),
     portada: [...document.querySelectorAll("[data-pv-lead-proy] option")].map((o) => o.textContent),
   }));
   out.publicados.planosPedidos = a.planos.sort();
-  // Plano: Copihue
+  // Plano: Fundo del Maule
   await p.evaluate(() => document.querySelector("#plano .plan").scrollIntoView({ behavior: "instant" }));
-  await p.click('[data-plan] .tabs [data-tab="copihue"]');
+  await p.click('[data-plan] .tabs [data-tab="fundo-del-maule"]');
   await p.waitForTimeout(700);
-  out.copihue = await p.evaluate(() => ({
+  out.maule = await p.evaluate(() => ({
     disponibles: [...document.querySelectorAll("#plano .pin.pin-disponible")].map((g) => g.getAttribute("data-n")),
     vendidos: document.querySelectorAll("#plano .pin.pin-vendida").length,
+    colores: [...document.querySelectorAll("#plano .pin.pin-disponible")].map((g) => g.getAttribute("data-n") + "=" + getComputedStyle(g.querySelector("circle, .pin-c") || g).fill),
+    chips: [...document.querySelectorAll("[data-plan] [data-cats] button, [data-plan] .cats button")].map((b) => b.textContent.replace(/\s+/g, " ").trim()),
   }));
   const pin23 = p.locator('#plano .pin[data-n="23"]');
   const b23 = await pin23.boundingBox();
   await p.mouse.click(b23.x + b23.width / 2, b23.y + b23.height / 2);
   await p.waitForTimeout(600);
-  out.copihue.detalle = await p.evaluate(() => ({ titulo: document.querySelector("[data-d-title]").textContent, m2: document.querySelector("[data-d-m2]").textContent, precio: document.querySelector("[data-d-price]").textContent, proyecto: document.querySelector("[data-d-project]").textContent }));
-  await p.screenshot({ path: "ux/publicados-copihue.png" });
+  out.maule.detalle = await p.evaluate(() => ({ titulo: document.querySelector("[data-d-title]").textContent, m2: document.querySelector("[data-d-m2]").textContent, precio: document.querySelector("[data-d-price]").textContent, proyecto: document.querySelector("[data-d-project]").textContent }));
+  // Cómo pagarlo: crédito directo, las dos opciones
+  const pago = () => p.evaluate(() => ({
+    seg: [...document.querySelectorAll("[data-d-pago] [data-pago]")].map((b) => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : "")),
+    segOculto: document.querySelector("[data-d-pago] .lot-pago-seg").hidden,
+    opciones: [...document.querySelectorAll("[data-d-pago] [data-opcion]")].map((b) => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : "")),
+    pieOculto: document.querySelector("[data-d-pago] .lot-pago-pie").hidden,
+    filas: [...document.querySelectorAll("[data-d-pago] [data-pago-dl] > div")].map((x) => x.textContent.replace(/\s+/g, " ").trim()),
+    wa: decodeURIComponent((document.querySelector("[data-d-pago] [data-pago-wa]").href.split("text=")[1] || "")),
+  }));
+  await p.click('[data-d-pago] [data-pago="cuotas"]');
+  await p.waitForTimeout(200);
+  out.maule.pago24 = await pago();
+  await p.screenshot({ path: "ux/publicados-maule.png" });
+  await p.click('[data-d-pago] [data-opcion="1"]');
+  await p.waitForTimeout(200);
+  out.maule.pago6 = await pago();
+  const pin29 = p.locator('#plano .pin[data-n="29"]');
+  const b29 = await pin29.boundingBox();
+  await p.mouse.click(b29.x + b29.width / 2, b29.y + b29.height / 2);
+  await p.waitForTimeout(500);
+  await p.click('[data-d-pago] [data-opcion="0"]');
+  await p.waitForTimeout(200);
+  out.maule.pago29 = await pago();
   // Plano: Mirador de Vichuquén, con las etiquetas del plano
   await p.click('[data-plan] .tabs [data-tab="mirador-vichuquen"]');
   await p.waitForTimeout(800);
@@ -87,17 +112,19 @@ async function abrir(browser, proyectos, viewport) {
   await p.mouse.click(b112.x + b112.width / 2, b112.y + b112.height / 2);
   await p.waitForTimeout(600);
   out.vichuquen.detalle = await p.evaluate(() => ({ titulo: document.querySelector("[data-d-title]").textContent, m2: document.querySelector("[data-d-m2]").textContent }));
+  // Sin crédito: «Cómo pagarlo» vuelve a ser solo contado
+  out.vichuquen.pago = await p.evaluate(() => ({ segOculto: document.querySelector("[data-d-pago] .lot-pago-seg").hidden, filas: [...document.querySelectorAll("[data-d-pago] [data-pago-dl] > div")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) }));
   await p.screenshot({ path: "ux/publicados-vichuquen.png" });
   // Fundos en todo Chile
   await vista(p, "proyectos");
   await p.waitForTimeout(800);
   out.chile = await p.evaluate(() => {
     const nombres = [...document.querySelectorAll("[data-mch-list] .mch-tile-b, [data-mch-list] [data-p]")].map((x) => x.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
-    return { cuantos: document.querySelectorAll("[data-mch-list] > li").length, conCopihue: nombres.some((n) => /Copihue/.test(n)), conRetiro: nombres.some((n) => /Fundos de Retiro/.test(n)), conRioLiucura: nombres.some((n) => /Río Liucura/.test(n)), conRiberas: nombres.some((n) => /Riberas del Liucura/.test(n)), conVichuquen: nombres.some((n) => /Mirador de Vichuquén/.test(n)) };
+    return { cuantos: document.querySelectorAll("[data-mch-list] > li").length, conMaule: nombres.some((n) => /Fundo del Maule/.test(n)), conRetiro: nombres.some((n) => /Fundos de Retiro/.test(n)), conRioLiucura: nombres.some((n) => /Río Liucura/.test(n)), conRiberas: nombres.some((n) => /Riberas del Liucura/.test(n)), conVichuquen: nombres.some((n) => /Mirador de Vichuquén/.test(n)) };
   });
-  await p.goto(B + "#proyecto-copihue", { waitUntil: "networkidle" });
+  await p.goto(B + "#proyecto-fundo-del-maule", { waitUntil: "networkidle" });
   await p.waitForTimeout(1200);
-  out.fichaCopihue = await p.evaluate(() => { const f = document.querySelector("[data-mch-ficha]"); return f && f.open ? { titulo: f.querySelector(".mf-t").textContent, stats: f.querySelector(".py-stats").textContent.replace(/\s+/g, " ") } : null; });
+  out.fichaMaule = await p.evaluate(() => { const f = document.querySelector("[data-mch-ficha]"); return f && f.open ? { titulo: f.querySelector(".mf-t").textContent, stats: f.querySelector(".py-stats").textContent.replace(/\s+/g, " "), destacados: [...f.querySelectorAll(".py-feat li, .py-destacados li")].map((x) => x.textContent.trim()) } : null; });
   await p.screenshot({ path: "ux/publicados-ficha.png" });
   await p.goto(B + "#proyecto-mirador-vichuquen", { waitUntil: "networkidle" });
   await p.waitForTimeout(1200);

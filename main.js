@@ -67,7 +67,7 @@
   function disponibles(p) { return (p && p.lotes || []).filter(function (l) { return l.estado === "disponible"; }); }
   /* Nombre comercial de un proyecto (la misma regla de Fundos 360°, lib/nombreProyecto.ts): un nombre de marca va tal cual
      («Altos de Rapel», «Bosques de Bucalemu»), uno con artículo lleva «Fundos» («Fundos El Boldal») y el resto «Fundos de»
-     («Fundos de Puerto Varas», «Fundos de Copihue»). partesNombre separa lo de antes para destacar el nombre. */
+     («Fundos de Puerto Varas», «Fundos de Santo Domingo»). partesNombre separa lo de antes para destacar el nombre. */
   var NOMBRE_DE_MARCA = /^(fundos?|altos|bosques|riberas?|mirador|lomas|valle|campos|praderas|costa|cerros?|parque|haciendas?)(\s|$)/i;
   function partesNombre(nombre) {
     var n = String(nombre || "").trim();
@@ -202,7 +202,9 @@
           if (!q.mapa && q.lat && q.lon) q.mapa = "https://www.google.com/maps/search/?api=1&query=" + q.lat + "," + q.lon;
           q.emblema = q.emblema || (base && base.id) || p.id;
           if (!q.destacados && q.datos) q.destacados = q.datos;
+          // Los tramos de su propuesta comercial, si los tiene (Fundo del Maule); un precio que no esté toma un color nuevo
           q.categorias = {};
+          for (k in p.categorias || {}) q.categorias[k] = { color: p.categorias[k].color, precio: p.categorias[k].precio };
           q.sectores = q.sectores || [];
           q.lotes = Object.keys(g.lotes).map(Number).sort(function (a, b) { return a - b; }).map(function (n) {
             return { n: n, nom: g.etiquetas && g.etiquetas[n] ? g.etiquetas[n] : null, cat: null, estado: "vendida", m2: 5000 };
@@ -1623,7 +1625,7 @@
     d.fav.addEventListener("click", function () { if (S.sel != null) toggleFav(S.id, S.sel); });
     /* ---- Cómo pagarlo (cotizador dentro del lote): la reserva de $1.000.000 cubre los gastos de escritura
        y NO se descuenta del precio; al contado se paga la parcela al escriturar, en cuotas un pie y el resto en cuotas ---- */
-    var fin = B.financiamiento || {}, PG = { modo: "contado", pie: Math.round((fin.pieMinimo || 0.3) * 100), n: 0 };
+    var fin = B.financiamiento || {}, PG = { modo: "contado", pie: Math.round((fin.pieMinimo || 0.3) * 100), n: 0, op: 0 };
     var pg = d.pago && {
       seg: $$("[data-pago]", d.pago), cfg: $("[data-pago-cfg]", d.pago), pie: $("[data-pago-pie]", d.pago), pieO: $("[data-pago-pie-o]", d.pago),
       plazos: $("[data-pago-plazos]", d.pago), dl: $("[data-pago-dl]", d.pago), nota: $("[data-pago-nota]", d.pago), wa: $("[data-pago-wa]", d.pago)
@@ -1632,19 +1634,54 @@
       var plz = fin.plazos && fin.plazos.length ? fin.plazos : [12, 24, 36, 48];
       PG.n = plz[Math.min(2, plz.length - 1)];
       pg.pie.min = PG.pie; pg.pie.value = PG.pie;
-      pg.plazos.innerHTML = plz.map(function (n) { return '<button type="button" data-plazo="' + n + '" aria-pressed="' + (n === PG.n) + '" aria-label="' + n + ' meses">' + n + " m</button>"; }).join("");
-      if (fin.habilitado === false) { var sg = $(".lot-pago-seg", d.pago); if (sg) sg.hidden = true; }   // solo contado
+      pg.sg = $(".lot-pago-seg", d.pago);
+      pg.pieW = pg.pie.closest(".lot-pago-pie");
+      pg.cuotasB = $('[data-pago="cuotas"]', d.pago);
       pg.seg.forEach(function (b) { b.addEventListener("click", function () { PG.modo = b.getAttribute("data-pago"); pagarSel(); }); });
       pg.pie.addEventListener("input", function () { PG.pie = +pg.pie.value; pagarSel(); });
-      pg.plazos.addEventListener("click", function (e) { var b = e.target.closest("[data-plazo]"); if (b) { PG.n = +b.getAttribute("data-plazo"); pagarSel(); } });
+      pg.plazos.addEventListener("click", function (e) {
+        var o = e.target.closest("[data-opcion]");
+        if (o) { PG.op = +o.getAttribute("data-opcion"); pagarSel(); return; }
+        var b = e.target.closest("[data-plazo]");
+        if (b) { PG.n = +b.getAttribute("data-plazo"); pagarSel(); }
+      });
+    }
+    // Crédito directo del proyecto (p.credito): la regla de lib/creditoDirecto.ts de Fundos 360° (pie sobre el precio con
+    // el descuento de la opción, cuotas iguales sin interés redondeadas al peso y la última ajusta la diferencia)
+    function creditoDe(p) { var c = p && p.credito; return c && c.opciones && c.opciones.length ? c : null; }
+    function calcCredito(v, c, o) {
+      var total = Math.round(v * (1 - (o.descuento || 0))), pie = Math.round(total * c.pie), saldo = total - pie, cuota = Math.round(saldo / o.cuotas);
+      return { total: total, pie: pie, cuota: cuota, ultima: saldo - cuota * (o.cuotas - 1) };
+    }
+    function opcionTxt(o) { return o.cuotas + " cuotas" + (o.descuento ? " · " + pct(Math.round(o.descuento * 100)) + " dcto." : ""); }
+    // Los botones de plazo: los del financiamiento general o las opciones del crédito del proyecto
+    function plazosDe(cr, clave) {
+      if (pg.plazos.getAttribute("data-de") === clave) return;
+      pg.plazos.setAttribute("data-de", clave);
+      if (cr) {
+        pg.plazos.setAttribute("aria-label", "Opción de crédito");
+        pg.plazos.innerHTML = cr.opciones.map(function (o, i) { return '<button type="button" data-opcion="' + i + '" aria-pressed="false">' + opcionTxt(o) + "</button>"; }).join("");
+      } else {
+        var plz = fin.plazos && fin.plazos.length ? fin.plazos : [12, 24, 36, 48];
+        pg.plazos.setAttribute("aria-label", "Plazo");
+        pg.plazos.innerHTML = plz.map(function (n) { return '<button type="button" data-plazo="' + n + '" aria-pressed="false" aria-label="' + n + ' meses">' + n + " m</button>"; }).join("");
+      }
     }
     function pagarSel() { var l = lotOf(P(), S.sel); if (l) pagar(P(), l); }
     function pagar(p, l) {
       if (!pg || !l.precio) return;
+      var cr = creditoDe(p);
+      plazosDe(cr, cr ? "credito:" + p.id : "general");
+      if (pg.sg) pg.sg.hidden = !cr && fin.habilitado === false;   // sin crédito ni financiamiento: solo contado
+      if (pg.cuotasB) pg.cuotasB.textContent = cr ? "Crédito directo" : "En cuotas";
+      if (pg.pieW) pg.pieW.hidden = !!cr;   // el pie del crédito es fijo
+      if (pg.sg && pg.sg.hidden) PG.modo = "contado";
+      if (cr && !cr.opciones[PG.op]) PG.op = 0;
       var cuotas = PG.modo === "cuotas", v = l.precio, rows, msg;
       pg.seg.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-pago") === PG.modo ? "true" : "false"); });
       pg.cfg.hidden = !cuotas;
       $$("[data-plazo]", pg.plazos).forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-plazo") === PG.n ? "true" : "false"); });
+      $$("[data-opcion]", pg.plazos).forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-opcion") === PG.op ? "true" : "false"); });
       pg.pieO.textContent = pct(PG.pie);
       pg.pie.setAttribute("aria-valuetext", pct(PG.pie));
       paintRange(pg.pie);
@@ -1653,6 +1690,17 @@
         rows = fila("Reserva", "incluye notaría y Conservador", clp(RESERVA)) + fila("Al escriturar", "valor de la parcela", clp(v)) + fila("Total", "", clp(v + RESERVA), "is-total");
         pg.nota.textContent = "Sin gastos adicionales de escritura.";
         msg = "Hola Fundos, simulé el lote " + ln(l) + " de " + p.nombre + " (" + clp(v) + ") al contado: reserva de " + clp(RESERVA) + " con gastos de escritura incluidos. ¿Me pueden asesorar?";
+      } else if (cr) {
+        var op = cr.opciones[PG.op], c = calcCredito(v, cr, op), pp = Math.round(cr.pie * 100);
+        rows = fila("Reserva", "incluye notaría y Conservador", clp(RESERVA)) +
+          (op.descuento ? fila("Precio con descuento", pct(Math.round(op.descuento * 100)) + " menos que el de lista", clp(c.total)) : "") +
+          fila("Pie", pct(pp) + " del valor", clp(c.pie)) +
+          fila(op.cuotas + " cuotas de", "sin interés" + (c.ultima !== c.cuota ? ", la última de " + clp(c.ultima) : ""), clp(c.cuota), "is-cuota") +
+          fila("Total", "", clp(RESERVA + c.total), "is-total");
+        pg.nota.textContent = "Crédito directo con Fundos, sin interés y sin bancos. Valores sujetos a confirmación al reservar.";
+        msg = "Hola Fundos, simulé el lote " + ln(l) + " de " + comercial(p.nombre) + " (" + clp(v) + ") con crédito directo" +
+          (op.descuento ? " y " + pct(Math.round(op.descuento * 100)) + " de descuento (" + clp(c.total) + ")" : "") +
+          ": pie de " + clp(c.pie) + " y " + op.cuotas + " cuotas de " + clp(c.cuota) + " sin interés. ¿Me pueden asesorar?";
       } else {
         var i = +fin.tasaMensual || 0, pie = v * PG.pie / 100, f = v - pie;
         var cuota = i ? f * i / (1 - Math.pow(1 + i, -PG.n)) : f / PG.n;
