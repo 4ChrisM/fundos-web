@@ -2533,9 +2533,9 @@
   var EMB_ORN = '<svg class="emb-o" viewBox="0 0 80 10" aria-hidden="true" focusable="false"><path d="M0 5h30M50 5h30" stroke="#C8A165" stroke-width=".8"/><path d="M34 6c2-3 4-4 6-4M40 6c2-3 4-4 6-4M37 7c1-2 3-3 3-5" fill="none" stroke="#C8A165" stroke-width=".9" stroke-linecap="round"/></svg>';
   function mpCard(h) {
     var msg = "Hola Fundos, quiero información del proyecto " + h.nombre + (h.zona ? " (" + h.zona + ")" : "") + ".";
-    var m = /^(Fundos de)\s+(.+)$/.exec(h.nombre || "");
+    var corto = String(h.nombre || "").replace(/^Fundos de /, ""), antes = partesNombre(corto).antes;   // «Fundo del Maule» va entero
     return '<li class="mp-card" id="mp-' + esc(h.id) + '">' +
-      '<div class="mp-emb">' + EMB(h.id) + '<p class="emb-pre" aria-hidden="true">Fundos de</p><h3 class="emb-n"><span class="sr-only">Fundos de </span>' + esc(m ? m[2] : h.nombre) + "</h3>" + EMB_ORN +
+      '<div class="mp-emb">' + EMB(h.id) + (antes ? '<p class="emb-pre" aria-hidden="true">' + esc(antes) + '</p>' : "") + '<h3 class="emb-n">' + (antes ? '<span class="sr-only">' + esc(antes) + " </span>" : "") + esc(corto) + "</h3>" + EMB_ORN +
       (h.lema ? '<p class="emb-l">' + esc(h.lema) + "</p>" : "") + "</div>" +
       '<div class="mp-body">' + (h.estado ? '<span class="mp-estado">' + esc(h.estado) + "</span>" : "") +
       '<p class="mp-k"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>' + esc([h.zona, h.region].filter(Boolean).join(", ")) + "</p>" +
