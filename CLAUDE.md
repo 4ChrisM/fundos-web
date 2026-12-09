@@ -218,8 +218,9 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   pone la imagen (`LOGOS` = los que existen, `LOGO_DE` = el archivo de un `id` que no es el del logo, como `lago-rapel` →
   `altos-de-rapel` o un proyecto publicado desde Fundos 360° con el de su tarjeta); van en la galería de «Fundos en todo
   Chile», en la ficha de un proyecto sin fotos, en `.mp-card` (sin mapa) y en «Cotiza también…» sin foto. Recorridos
-  (`4ChrisM/fundos-os`) los lee de aquí, igual que las fotos: si un logo cambia o se agrega uno, cambia también allá
-  (`recorridos/lib/logos.ts`). Un proyecto nuevo necesita su entrada en `proyectos.py`, su escena en `escenas.py` y
+  (`4ChrisM/fundos-os`) los lee de aquí, igual que las fotos, y el plano comercial en PDF de Fundos 360° lleva una copia
+  en vector: si un logo cambia o se agrega uno, cambia también allá (`recorridos/lib/logos.ts` y
+  `python3 scripts/pdf/logos-proyectos.py <carpeta de fundos-web>`, que reescribe `lib/pdf/logosProyectos.ts`). Un proyecto nuevo necesita su entrada en `proyectos.py`, su escena en `escenas.py` y
   correr `construir.py`; sin logo, la tarjeta muestra su nombre.
 - **Mapa "Fundos en todo Chile"** (`[data-mch]` en `#mas-proyectos`, `initMapaChile`; pedido del cliente: "jugar con la
   latitud"; es toda la pestaña Proyectos). Historia: el cliente descartó Chile acostado ("no es representativo") y el
