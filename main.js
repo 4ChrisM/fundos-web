@@ -2355,188 +2355,26 @@
       });
     });
   }
-  /* Más proyectos ("Fundos de …", sin plano ni recorrido): cada tarjeta parte con un emblema en el estilo de los logos de
-     los proyectos (pedido del cliente): escena en línea propia con arco de sol dorado, "FUNDOS DE", el nombre en mayúsculas
-     espaciadas, adorno y lema. Sin datos en el manifiesto (masProyectos), la sección no se ve */
-  var EMB = (function () {
-  var T = "#2E3A2C", G = "#C8A165";
-    function L(d, w, c) { return '<path d="' + d + '" fill="none" stroke="' + (c || T) + '" stroke-width="' + (w || 1.3) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
-    function F(d, c) { return '<path d="' + d + '" fill="' + (c || T) + '"/>'; }
-    function sol(cx, cy, r) { return L("M" + (cx - r) + " " + cy + "a" + r + " " + r + " 0 0 1 " + 2 * r + " 0", 1.4, G); }
-    // Conífera de capas (como en los logos)
-    function pino(x, y, h) {
-      var w = h * 0.36, s = L("M" + x + " " + y + "v-" + (h * 0.2), 1.1);
-      for (var k = 0; k < 4; k++) {
-        var yb = y - h * 0.18 - k * h * 0.2, ww = w * (1 - k * 0.2);
-        s += F("M" + (x - ww) + " " + yb + "L" + x + " " + (yb - h * 0.32) + "L" + (x + ww) + " " + yb + "Z");
-      }
-      return s;
-    }
-    function cipres(x, y, h) { var w = h * 0.12; return F("M" + x + " " + (y - h) + "C" + (x + w * 1.6) + " " + (y - h * 0.6) + " " + (x + w * 1.4) + " " + (y - h * 0.15) + " " + x + " " + y + "C" + (x - w * 1.4) + " " + (y - h * 0.15) + " " + (x - w * 1.6) + " " + (y - h * 0.6) + " " + x + " " + (y - h) + "Z"); }
-    function copa(x, y, h) {   // árbol de copa redonda (hojas en racimos)
-      var r = h * 0.22, s = L("M" + x + " " + y + "V" + (y - h * 0.55) + "M" + x + " " + (y - h * 0.4) + "l-" + r * 0.6 + " -" + r * 0.6 + "M" + x + " " + (y - h * 0.45) + "l" + r * 0.7 + " -" + r * 0.5, 1.4);
-      [[0, -0.78, 1], [-0.75, -0.62, 0.8], [0.75, -0.62, 0.85], [-0.35, -0.95, 0.75], [0.4, -0.95, 0.75]].forEach(function (c) { s += '<circle cx="' + (x + c[0] * r * 1.2) + '" cy="' + (y + c[1] * h) + '" r="' + r * c[2] * 0.62 + '" fill="' + T + '"/>'; });
-      return s;
-    }
-    function ave(x, y, s) { s = s || 1; return L("M" + x + " " + y + "q" + 2.5 * s + " -2.5 " + 5 * s + " 0q" + 2.5 * s + " -2.5 " + 5 * s + " 0", 0.9); }
-    function olas(x, y, w, n) { var d = ""; for (var k = 0; k < (n || 3); k++) d += "M" + (x + k * 6) + " " + (y + k * 5) + "q" + w / 4 + " -3 " + w / 2 + " 0t" + w / 2 + " 0"; return L(d, 1); }
-    function juncos(x, y) { return L("M" + x + " " + y + "q-1 -8 -4 -13M" + (x + 2) + " " + y + "q0 -9 2 -15M" + (x + 4) + " " + y + "q2 -7 6 -11M" + (x - 2) + " " + y + "q-3 -5 -8 -7", 1); }
-    // Fronda de helecho: tallo curvo con hojitas a ambos lados (dir: −1 izquierda, 1 derecha, magnitud = apertura)
-    function helecho(x, y, dir) {
-      var ex = x + dir * 26, ey = y - 30 + Math.abs(dir) * 6, cx = x + dir * 4, cy = y - 30, d = "M" + x + " " + y + "Q" + cx + " " + cy + " " + ex + " " + ey;
-      var hj = "";
-      for (var k = 1; k < 9; k++) {
-        var t = k / 9, px = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * cx + t * t * ex, py = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * cy + t * t * ey;
-        var tx = 2 * (1 - t) * (cx - x) + 2 * t * (ex - cx), ty = 2 * (1 - t) * (cy - y) + 2 * t * (ey - cy), l = Math.hypot(tx, ty), nx = -ty / l, ny = tx / l, len = 6 * (1 - t * 0.7);
-        hj += "M" + px.toFixed(1) + " " + py.toFixed(1) + "l" + (nx * len + tx / l * 2).toFixed(1) + " " + (ny * len + ty / l * 2).toFixed(1);
-        hj += "M" + px.toFixed(1) + " " + py.toFixed(1) + "l" + (-nx * len + tx / l * 2).toFixed(1) + " " + (-ny * len + ty / l * 2).toFixed(1);
-      }
-      return L(d, 1.2) + L(hj, 1.1);
-    }
-    function suelo(y) { return L("M30 " + y + "c40 -3 70 -4 90 -4s50 1 90 4", 1.2); }
-    var E = {
-      "santo-domingo": function () {
-        var s = sol(120, 92, 46);
-        s += L("M84 100V60h18v40M138 100V60h18v40", 1.3);   // pilares de piedra
-        for (var y = 66; y < 100; y += 7) s += L("M84 " + y + "h18M138 " + y + "h18", 0.7);
-        s += L("M92 60v7M146 60v7M88 73v7M150 73v7M94 87v7M144 87v7", 0.7);
-        s += F("M104 66h32v32h-32z", "#2E3A2C") ;
-        for (var x = 108; x < 136; x += 4.5) s += L("M" + x + " 68v28", 0.9, "#F6F2EA");
-        s += L("M104 82h32", 0.9, "#F6F2EA");
-        s += L("M152 98c2-14 8-26 20-36", 1.1);   // rama de olivo junto al pilar
-        [[156, 86, -60], [160, 78, 30], [162, 74, -50], [166, 68, 20], [169, 64, -40], [172, 61, 10], [154, 92, 40]].forEach(function (h) { s += '<ellipse cx="' + h[0] + '" cy="' + h[1] + '" rx="4.2" ry="1.6" transform="rotate(' + h[2] + " " + h[0] + " " + h[1] + ')" fill="' + T + '"/>'; });
-        return s + L("M60 100h120", 1.2);
-      },
-      "lago-rapel": function () {
-        var s = sol(122, 86, 40);
-        s += L("M40 88c22-4 40-14 58-10s30 8 50 2 40-4 54 2", 1.1);
-        s += L("M36 92h168", 1.2) + L("M60 98h40M120 98h60M84 104h70", 0.9);
-        s += pino(56, 92, 30) + pino(66, 92, 20);
-        s += F("M168 88l9-24v24z") + L("M164 88h20l-3 4h-14z", 1) + L("M177 62v28", 0.9);
-        return s + ave(150, 52) + ave(162, 46, 0.8);
-      },
-      "bucalemu": function () {
-        var s = sol(126, 86, 40);
-        s += L("M30 92c10-1 18-6 24-16 4 4 10 10 18 16", 1.2) + L("M30 92h180", 1.2);
-        s += olas(70, 99, 40, 3) + olas(140, 98, 36, 2);
-        s += copa(160, 92, 46) + copa(182, 92, 34);
-        return s + ave(96, 50) + ave(106, 44, 0.8);
-      },
-      "talca": function () {
-        var s = sol(120, 84, 38);
-        s += L("M40 86l30-16 18 8 26-18 30 20 20-10 36 16", 1.1);
-        s += L("M30 96h180", 1.2);
-        s += L("M112 96V66h12v30M114 66l4-10 4 10M116 56v-6M114 52h4", 1.2);   // torre de iglesia
-        s += L("M112 76h12M115 70h6v4h-6z", 0.8);
-        [[70, 96, 10], [82, 96, 14], [96, 96, 8], [134, 96, 12], [148, 96, 9], [160, 96, 13]].forEach(function (b) { s += L("M" + b[0] + " " + b[1] + "v-" + b[2] + "h9v" + b[2], 1); });
-        s += L("M60 96v-12M56 86c2-4 6-4 8 0M54 90c3-5 9-5 12 0", 1.1);   // palmera
-        return s + L("M150 104c10-3 20-3 30 0M176 104c6-4 14-4 20 0", 0.9);
-      },
-      "retiro": function () {
-        var s = sol(126, 76, 40);
-        s += L("M40 84c40-4 100-8 170-2", 1.2);
-        for (var k = 0; k < 5; k++) s += L("M" + (112 + k * 8) + " " + (86 + k * 4) + "c25 -2 55 -3 92 -1", 0.9);
-        s += L("M76 84c-14 4 6 10-8 16s-30 6-24 12", 1.1) + L("M86 84c-14 4 6 10-8 16s-30 6-24 12", 0.9);
-        s += cipres(74, 80, 30) + cipres(82, 80, 34) + cipres(90, 80, 28);
-        s += F("M160 64h10v6h-10zM164 60h5v4h-5z") + '<circle cx="161" cy="72" r="3" fill="' + T + '"/><circle cx="170" cy="72" r="2" fill="' + T + '"/>';
-        return s + juncos(52, 110);
-      },
-      "san-fabian": function () {
-        var s = sol(118, 84, 40);
-        s += L("M40 88l34-26 18 12 24-20 30 24 22-12 32 22", 1.1);
-        s += L("M100 54l8 6 6-4", 0.9);
-        s += L("M30 92c50-6 120-6 180 0", 1.2) + L("M60 100c40-4 80-4 120 0", 0.9);
-        return s + copa(160, 90, 44) + pino(64, 90, 24);
-      },
-      "cobquecura": function () {
-        var s = sol(126, 84, 40);
-        s += L("M40 86c14-2 20-10 30-18 6 8 14 14 26 18", 1.2) + pino(52, 82, 16) + pino(60, 82, 12);
-        s += L("M30 90h180", 1.2) + olas(96, 98, 44, 3);
-        s += L("M168 90c2-6 6-8 10-8s8 4 10 8", 1) + L("M184 92c1-4 4-5 6-5s5 3 6 5", 0.9);   // roquerío
-        return s + ave(150, 50) + ave(162, 44, 0.8) + ave(140, 58, 0.7);
-      },
-      "rio-liucura": function () {
-        var s = sol(118, 80, 42);
-        s += L("M40 86l30-24 16 10 24-22 34 30 20-12 36 20", 1.1);
-        s += L("M30 88c40-3 80-3 180 0", 1.2);
-        s += L("M100 112c-10-6 30-10 14-18s24-6 16-10", 1.1) + L("M112 112c-8-6 30-10 14-18s22-6 14-10", 0.9);
-        s += cipres(156, 86, 40) + cipres(166, 86, 46) + cipres(176, 86, 38);
-        return s + ave(70, 42) ;
-      },
-      "rio-negro": function () {
-        var s = sol(122, 80, 40);
-        s += L("M60 82l30-20 22 12 26-16 40 24", 1.1);
-        s += L("M30 88h180", 1.2) + L("M60 96h50M130 98h60", 0.9);
-        s += pino(48, 86, 26) + pino(58, 86, 18);
-        s += F("M140 96h28l-4 5h-20z") + '<circle cx="154" cy="82" r="2.6" fill="' + T + '"/>' + F("M151 86h6v10h-6z");
-        s += L("M157 87l14-18q14 4 20 22", 0.8);   // caña y sedal
-        return s + juncos(76, 104) + juncos(84, 104);
-      },
-      // Los tres con plano, dibujados a partir de los logos del cliente (araucaria y volcán; casa de campo con ciprés y viñas)
-      "malalcahuello": function () {
-        var s = sol(120, 92, 46);
-        s += L("M118 96l26-38 5 3 5-4 5 3 22 36", 1.2);   // volcán
-        s += F("M139 66l5-8 5 3 5-4 5 3 4 6-5-2-4 3-5-3-5 3z");
-        s += L("M86 98V44", 1.6);   // araucaria: tronco alto y copa en paraguas
-        s += F("M64 48q22-14 44 0q-22-5-44 0z") + F("M70 56q16-10 32 0q-16-4-32 0z") + F("M76 63q10-7 20 0q-10-3-20 0z");
-        s += L("M86 48l-16 8M86 48l16 8M86 56l-12 7M86 56l12 7", 0.9);
-        s += pino(150, 98, 18) + pino(160, 98, 22) + pino(170, 98, 16);
-        s += L("M40 98h160", 1.2) + L("M104 104c14-3 26 2 40 0s20-4 34-2", 1) + L("M120 109c10-2 18 1 28 0", 0.9);   // río
-        return s + ave(56, 40) + ave(66, 35, 0.8);
-      },
-      "marchigue": function () {
-        var s = sol(120, 84, 42);
-        s += L("M30 92c30-10 60-12 90-8s60 6 90 0", 1.2);   // loma
-        s += L("M44 100c24-6 52-7 76-4M60 106c22-4 44-4 64-2M128 98c22 1 44-1 66-6M140 104c18 0 34-2 50-6", 0.9);   // hileras de viña
-        s += L("M100 84V70h30v14", 1.2) + L("M96 71l19-12 19 12", 1.3) + L("M112 84v-8h6v8M104 74h5v4h-5zM121 74h5v4h-5z", 0.9);   // casa de campo
-        s += cipres(84, 86, 40);
-        s += copa(150, 86, 26);
-        return s + ave(160, 48) + ave(170, 43, 0.8);
-      },
-      "puerto-varas": function () {
-        var s = sol(120, 90, 46);
-        s += L("M54 88l22-22 4 2 4-3 18 23", 1.1);   // Calbuco (al fondo, a la izquierda)
-        s += L("M100 88l30-40 4 2 4-2 4 2 30 38", 1.3);   // Osorno, cono perfecto
-        s += F("M124 56l6-8 4 2 4-2 4 2 6 8-5-2-4 3-5-3-5 3-5-3z");
-        s += L("M36 92h168", 1.2) + L("M60 97h36M140 97h44M96 101h50", 0.9);   // lago
-        s += L("M36 106h168", 1.1);   // campo plano con cerco
-        for (var x = 44; x <= 196; x += 19) s += L("M" + x + " 106v-6", 1);
-        s += L("M44 102h152", 0.7);
-        return s + ave(160, 44) + ave(170, 39, 0.8);
-      },
-      // Proyectos nuevos de Fundos (2026-12): boldos en los lomajes del secano costero; la laguna y el cerro del mirador
-      "el-boldal": function () {
-        var s = sol(124, 84, 40);
-        s += L("M34 98c20-10 38-14 56-10s28 10 48 6 40-14 68-6", 1.2);
-        s += L("M40 104h160", 1.1);
-        s += copa(92, 98, 44) + copa(70, 99, 28) + copa(152, 96, 34);
-        return s + ave(176, 50) + ave(186, 45, 0.8);
-      },
-      "mirador-vichuquen": function () {
-        var s = sol(132, 82, 38);
-        s += L("M34 88c16-14 32-30 50-30 10 0 16 8 22 16", 1.3);
-        s += L("M64 58h16M72 58v-9M66 49h12", 1);
-        s += L("M36 92h168", 1.2) + L("M108 98h60M124 104h46M92 104h20", 0.9);
-        s += juncos(178, 92) + juncos(188, 92) + pino(50, 92, 22);
-        return s + ave(158, 50) + ave(168, 45, 0.8);
-      },
-      "puerto-montt": function () {
-        var s = L("M74 84a46 46 0 0 1 92 0", 1.3, T);
-        s += L("M46 96h60M140 96h56", 1.1);
-        s += pino(122, 96, 60);
-        s += helecho(108, 96, -1) + helecho(136, 96, 1) + helecho(114, 96, -0.55) + helecho(130, 96, 0.55);
-        return s;
-      }
-    };
-    return function (id) { return '<svg class="emb-dib" viewBox="0 0 240 120" aria-hidden="true" focusable="false">' + (E[id] ? E[id]() : "") + "</svg>"; };
-  })();
-  var EMB_ORN = '<svg class="emb-o" viewBox="0 0 80 10" aria-hidden="true" focusable="false"><path d="M0 5h30M50 5h30" stroke="#C8A165" stroke-width=".8"/><path d="M34 6c2-3 4-4 6-4M40 6c2-3 4-4 6-4M37 7c1-2 3-3 3-5" fill="none" stroke="#C8A165" stroke-width=".9" stroke-linecap="round"/></svg>';
+  /* Logos de los proyectos (aprobados por el equipo de Fundos el 9-dic-2026): assets/logos/<archivo>.svg en tinta y oro, y
+     assets/logos/crema/ para fondos oscuros. Los genera tools/logos/construir.py (no editarlos a mano). Van en la galería
+     de «Fundos en todo Chile», en la ficha de un proyecto sin fotos y en «Cotiza también…». LOGO_DE: el archivo de los
+     proyectos cuyo id no es el del logo (las tarjetas que nacieron con otro nombre y su versión publicada desde Fundos 360°) */
+  var LOGOS = ["puerto-varas", "malalcahuello", "marchigue", "maule", "el-boldal", "mirador-vichuquen", "santo-domingo", "altos-de-rapel",
+    "bosques-de-bucalemu", "bosques-de-san-fabian", "rio-de-liucura", "talca", "cobquecura", "rio-negro", "puerto-montt"];
+  var LOGO_DE = { retiro: "maule", "fundo-del-maule": "maule", "lago-rapel": "altos-de-rapel", bucalemu: "bosques-de-bucalemu",
+    "san-fabian": "bosques-de-san-fabian", "rio-liucura": "rio-de-liucura", "fundos-del-rio-de-liucura": "rio-de-liucura" };
+  function LOGO(id, crema) {
+    var f = LOGO_DE[id] || id;
+    return LOGOS.indexOf(f) < 0 ? "" : '<img class="emb-logo" src="assets/logos/' + (crema ? "crema/" : "") + f + '.svg" alt="" loading="lazy" decoding="async">';
+  }
+  /* Más proyectos ("Fundos de …", sin plano ni recorrido): cada tarjeta parte con el logo del proyecto (sin logo, su nombre).
+     Sin datos en el manifiesto (masProyectos), la sección no se ve */
   function mpCard(h) {
     var msg = "Hola Fundos, quiero información del proyecto " + h.nombre + (h.zona ? " (" + h.zona + ")" : "") + ".";
-    var corto = String(h.nombre || "").replace(/^Fundos de /, ""), antes = partesNombre(corto).antes;   // «Fundos del Maule» va entero
+    var corto = String(h.nombre || "").replace(/^Fundos de /, ""), logo = LOGO(h.id);   // «Fundos del Maule» va entero
     return '<li class="mp-card" id="mp-' + esc(h.id) + '">' +
-      '<div class="mp-emb">' + EMB(h.id) + (antes ? '<p class="emb-pre" aria-hidden="true">' + esc(antes) + '</p>' : "") + '<h3 class="emb-n">' + (antes ? '<span class="sr-only">' + esc(antes) + " </span>" : "") + esc(corto) + "</h3>" + EMB_ORN +
-      (h.lema ? '<p class="emb-l">' + esc(h.lema) + "</p>" : "") + "</div>" +
+      '<div class="mp-emb">' + (logo ? logo + '<h3 class="sr-only">' + esc(comercial(corto)) + "</h3>" : '<h3 class="emb-n">' + esc(comercial(corto)) + "</h3>" +
+      (h.lema ? '<p class="emb-l">' + esc(h.lema) + "</p>" : "")) + "</div>" +
       '<div class="mp-body">' + (h.estado ? '<span class="mp-estado">' + esc(h.estado) + "</span>" : "") +
       '<p class="mp-k"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>' + esc([h.zona, h.region].filter(Boolean).join(", ")) + "</p>" +
       (h.descripcion ? "<p>" + esc(h.descripcion) + "</p>" : "") +
@@ -2593,7 +2431,7 @@
     if (!pts.length) return false;
     var cods = pts.map(function (p) { return p.reg.cod; });
     function porId(id) { return pts.filter(function (q) { return q.id === id; })[0]; }
-    function embl(q) { return q.main && q.p.emblema ? q.p.emblema : q.id; }   // un proyecto publicado usa el emblema de su tarjeta
+    function embl(q) { return q.main && q.p.emblema ? q.p.emblema : q.id; }   // un proyecto publicado usa el logo de su tarjeta
     function ringD(ring) { return "M" + ring.map(function (q) { return q[0] + " " + q[1]; }).join("L") + "Z"; }
     function lat(p) { return Math.abs(p.lat).toFixed(1).replace(".", ",") + "°S"; }
     function rn(p) { return { 7: "Región del Maule", 8: "Región del Biobío", 13: "Región Metropolitana" }[p.reg.cod] || "Región de " + p.reg.nombre; }
@@ -2644,10 +2482,9 @@
       if (actual) poner(actual.id, true);
     }
 
-    // Galería de norte a sur agrupada por región, con el emblema de cada fundo (pedido del cliente)
+    // Galería de norte a sur agrupada por región, con el logo de cada fundo (pedido del cliente)
     function tile(p) {
-      var art = '<span class="mch-art">' + EMB(embl(p)) + (p.main ? '<span class="mch-sello"><svg class="i" aria-hidden="true"><use href="#i-' + (p.p.tour ? "360" : "map") + '"/></svg>' + (p.p.tour ? "Plano y recorrido 360°" : "Plano y precios en línea") + "</span>" : "") +
-        (partesNombre(p.corto).antes ? '<span class="emb-pre">' + esc(partesNombre(p.corto).antes) + "</span>" : "") + '<span class="emb-n">' + esc(p.corto) + "</span></span>";
+      var art = '<span class="mch-art">' + (LOGO(embl(p)) || '<span class="emb-n">' + esc(comercial(p.corto)) + "</span>") + "</span>" + (p.main ? '<span class="mch-sello"><svg class="i" aria-hidden="true"><use href="#i-' + (p.p.tour ? "360" : "map") + '"/></svg>' + (p.p.tour ? "Plano y recorrido 360°" : "Plano y precios en línea") + "</span>" : "");
       return '<li class="mch-tile' + (p.main ? " is-main" : "") + '" data-p="' + esc(p.id) + '"><button type="button" class="mch-tile-b" aria-controls="fundos-ficha" aria-label="' + esc(p.nombre + ": ver ficha y fotos") + '">' + art +
         '<span class="mch-info" aria-hidden="true">Ver ficha →</span></button>' +
         '<p class="mch-tile-sub"><b>' + esc(p.corto) + "</b>" + esc(p.reg.nombre) + "</p></li>";
@@ -2681,7 +2518,7 @@
       var ico = function (n, cls) { return '<svg class="i' + (cls ? " " + cls : "") + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
       var g0 = gal[0];
       var hero = '<div class="py-hero' + (g0 ? "" : " is-emb") + '">' +
-        (g0 ? '<img src="' + esc(g0.src) + '" alt="' + esc(g0.alt) + '" decoding="async">' : '<div class="mf-emb" aria-hidden="true">' + EMB(embl(p)) + "</div>") +
+        (g0 ? '<img src="' + esc(g0.src) + '" alt="' + esc(g0.alt) + '" decoding="async">' : '<div class="mf-emb" aria-hidden="true">' + LOGO(embl(p)) + "</div>") +
         '<div class="py-hero-in"><p class="kicker">' + esc([rn(p), x.zona].filter(Boolean).join(" · ")) + " · " + lat(p) + "</p>" +
         '<h3 class="mf-t">' + (partesNombre(p.corto).antes ? esc(partesNombre(p.corto).antes) + " " : "") + "<em>" + esc(p.corto) + "</em></h3>" + (!p.main && x.lema ? '<p class="mf-lema">' + esc(x.lema) + "</p>" : "") +
         '<p class="py-desc">' + esc((p.main ? x.descripcion || x.resumen : x.descripcion) || "").replace(/^Fundos de [^:]+: /, "") + "</p></div>" +
@@ -4336,7 +4173,7 @@
         ' · desde <b data-proy-desde>—</b> · <b data-proy-disp>0</b> disponibles</small></span></a></li>');
       if (otros) otros.insertAdjacentHTML("beforeend", '<article class="otro" data-otro="' + esc(p.id) + '">' +
         (g ? '<figure class="otro-art otro-foto" data-otro-art><img src="' + esc(g.src) + '" width="1600" height="1000" loading="lazy" decoding="async" alt="' + esc(g.alt || nombre) + '">' +
-          '<figcaption><span>' + esc(g.alt || nombre) + "</span></figcaption></figure>" : '<figure class="otro-art" data-otro-art aria-hidden="true">' + EMB(p.emblema || p.id) + "</figure>") +
+          '<figcaption><span>' + esc(g.alt || nombre) + "</span></figcaption></figure>" : '<figure class="otro-art" data-otro-art aria-hidden="true">' + LOGO(p.emblema || p.id, true) + "</figure>") +
         '<div class="otro-b"><p class="otro-meta">' + esc(lugar) + "</p><h3>" + esc(nombre) + '</h3><p class="otro-txt" data-otro-txt>' + esc(p.resumen || p.descripcion || "") + "</p>" +
         '<dl class="otro-dl"><div><dt>Desde</dt><dd data-otro-desde>—</dd></div><div><dt>Disponibles</dt><dd data-otro-disp>0</dd></div><div><dt>Parcelas</dt><dd>' + esc(superficieTxt(p)) + "</dd></div></dl>" +
         '<div class="otro-acts"><a class="btn btn-dark" href="#visita" data-otro-cotizar>Cotizar ' + esc(p.nombre) + '</a><a class="btn btn-line" href="#proyecto-' + esc(p.id) + '">Conocer el proyecto</a></div></div></article>');
