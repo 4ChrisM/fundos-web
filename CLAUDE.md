@@ -208,7 +208,7 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   vacía la sección y su enlace del pie no se ven. Desde oct-2026 tiene los 10 proyectos del sitio actual del cliente:
   Santo Domingo, Lago Rapel, Bucalemu, Talca, Retiro, San Fabián de Alico, Cobquecura, Río Liucura (desde el 9-dic-2026 «Fundos del Río de Liucura», pedido del cliente), Río Negro y Puerto
   Montt (textos resumidos de su sitio; los nombres antiguos dentro de esos textos, como "Fundo Río Mar" o "La Gran
-  Reserva", no se usan). La tarjeta de Retiro ya se llama **"Fundo del Maule"** (cliente, 8-dic-2026; `id` "retiro", sus
+  Reserva", no se usan). La tarjeta de Retiro ya se llama **"Fundos del Maule"** (cliente, 8-dic-2026 «Fundo del Maule», con «s» como su logo desde el 9-dic-2026; `id` "retiro", sus
   fotos y su escena siguen igual): como es un nombre de marca, el emblema y la ficha lo muestran entero, sin "FUNDOS DE",
   igual que cuando se publique desde Fundos 360° (`porPublicar`).
 - **Mapa "Fundos en todo Chile"** (`[data-mch]` en `#mas-proyectos`, `initMapaChile`; pedido del cliente: "jugar con la
@@ -321,7 +321,7 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   local y en la nube (proxy) usa el respaldo; probar con `page.route` que simule la respuesta.
 - **Proyectos por publicar** (pedido del cliente, 7-dic-2026: «prepara la publicación en la página web, siempre y cuando
   estén publicados dentro del propio CRM»): `porPublicar` del manifiesto tiene 8 proyectos con los nombres nuevos que eligió
-  Chris (Santo Domingo, Altos de Rapel, Bosques de Bucalemu, Fundo del Maule (ex El Retiro; el 7-dic iba a ser «Copihue»),
+  Chris (Santo Domingo, Altos de Rapel, Bosques de Bucalemu, Fundos del Maule (ex El Retiro; el 7-dic iba a ser «Copihue»),
   Bosques de San Fabián, Fundos del Río de Liucura (ex Riberas del Liucura, 9-dic-2026), El Boldal, Mirador de Vichuquén). **Ninguno se ve hasta que Fundos 360° lo publica**: aparece cuando su disponibilidad llega con ese
   proyecto (allá, un proyecto privado no se informa). Entonces `sumarPublicados()` (main.js, dentro de `conDisponibilidad`,
   antes de `boot()`) carga su plano (`lib/planos/<id>.js`, uno por proyecto para no pesarle a quien no los ve; los escribe
@@ -340,7 +340,7 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   de Fundos 360°).
 - **Crédito directo por proyecto** (pedido del cliente, 8-dic-2026, con la propuesta comercial «Cotización y Crédito
   Directo - Fundo Del Maule»): un proyecto puede traer `credito` en el manifiesto (`{ pie: 0.5, opciones: [{ cuotas: 24,
-  descuento: 0 }, { cuotas: 6, descuento: 0.1 }] }`, hoy solo Fundo del Maule; repite `lib/creditoDirecto.ts` de Fundos
+  descuento: 0 }, { cuotas: 6, descuento: 0.1 }] }`, hoy solo Fundos del Maule; repite `lib/creditoDirecto.ts` de Fundos
   360°: si cambia allá, cambia aquí). En el detalle del lote, «Cómo pagarlo» muestra Contado | Crédito directo aunque
   `financiamiento.habilitado` sea false, sin el pie variable (es fijo) y con una opción por botón (`data-opcion`): reserva,
   el precio con descuento si la opción lo tiene, el pie, las cuotas sin interés (redondeadas al peso; la última ajusta la
