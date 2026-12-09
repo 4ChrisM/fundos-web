@@ -202,7 +202,7 @@
           if (!q.mapa && q.lat && q.lon) q.mapa = "https://www.google.com/maps/search/?api=1&query=" + q.lat + "," + q.lon;
           q.emblema = q.emblema || (base && base.id) || p.id;
           if (!q.destacados && q.datos) q.destacados = q.datos;
-          // Los tramos de su propuesta comercial, si los tiene (Fundo del Maule); un precio que no esté toma un color nuevo
+          // Los tramos de su propuesta comercial, si los tiene (Fundos del Maule); un precio que no esté toma un color nuevo
           q.categorias = {};
           for (k in p.categorias || {}) q.categorias[k] = { color: p.categorias[k].color, precio: p.categorias[k].precio };
           q.sectores = q.sectores || [];
@@ -2533,7 +2533,7 @@
   var EMB_ORN = '<svg class="emb-o" viewBox="0 0 80 10" aria-hidden="true" focusable="false"><path d="M0 5h30M50 5h30" stroke="#C8A165" stroke-width=".8"/><path d="M34 6c2-3 4-4 6-4M40 6c2-3 4-4 6-4M37 7c1-2 3-3 3-5" fill="none" stroke="#C8A165" stroke-width=".9" stroke-linecap="round"/></svg>';
   function mpCard(h) {
     var msg = "Hola Fundos, quiero información del proyecto " + h.nombre + (h.zona ? " (" + h.zona + ")" : "") + ".";
-    var corto = String(h.nombre || "").replace(/^Fundos de /, ""), antes = partesNombre(corto).antes;   // «Fundo del Maule» va entero
+    var corto = String(h.nombre || "").replace(/^Fundos de /, ""), antes = partesNombre(corto).antes;   // «Fundos del Maule» va entero
     return '<li class="mp-card" id="mp-' + esc(h.id) + '">' +
       '<div class="mp-emb">' + EMB(h.id) + (antes ? '<p class="emb-pre" aria-hidden="true">' + esc(antes) + '</p>' : "") + '<h3 class="emb-n">' + (antes ? '<span class="sr-only">' + esc(antes) + " </span>" : "") + esc(corto) + "</h3>" + EMB_ORN +
       (h.lema ? '<p class="emb-l">' + esc(h.lema) + "</p>" : "") + "</div>" +

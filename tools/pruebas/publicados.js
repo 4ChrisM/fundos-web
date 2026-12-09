@@ -1,8 +1,8 @@
 // Proyectos por publicar (porPublicar del manifiesto): aparecen solo cuando la disponibilidad de Fundos 360° los trae.
-// Simula la respuesta de Fundos 360° (page.route): sin ellos, el sitio queda como siempre; con Fundo del Maule, Mirador
+// Simula la respuesta de Fundos 360° (page.route): sin ellos, el sitio queda como siempre; con Fundos del Maule, Mirador
 // de Vichuquén y Fundos del Río de Liucura publicados, revisa la pestaña del plano, los lotes y precios en vivo, la superficie,
 // las etiquetas de lote de Vichuquén (T12, 24-1), «Nuestros proyectos», «Cotiza también…», el formulario de visita y
-// «Fundos en todo Chile» (nombre comercial y la tarjeta antigua reemplazada), y el crédito directo de Fundo del Maule
+// «Fundos en todo Chile» (nombre comercial y la tarjeta antigua reemplazada), y el crédito directo de Fundos del Maule
 // en «Cómo pagarlo» (los tramos y las cuotas de su propuesta comercial del 2026-12-08).
 const { chromium } = require("playwright");
 const { sinBanner } = require("./_cookies");
@@ -62,7 +62,7 @@ async function abrir(browser, proyectos, viewport) {
     portada: [...document.querySelectorAll("[data-pv-lead-proy] option")].map((o) => o.textContent),
   }));
   out.publicados.planosPedidos = a.planos.sort();
-  // Plano: Fundo del Maule
+  // Plano: Fundos del Maule
   await p.evaluate(() => document.querySelector("#plano .plan").scrollIntoView({ behavior: "instant" }));
   await p.click('[data-plan] .tabs [data-tab="fundo-del-maule"]');
   await p.waitForTimeout(700);
@@ -120,7 +120,7 @@ async function abrir(browser, proyectos, viewport) {
   await p.waitForTimeout(800);
   out.chile = await p.evaluate(() => {
     const nombres = [...document.querySelectorAll("[data-mch-list] .mch-tile-b, [data-mch-list] [data-p]")].map((x) => x.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
-    return { cuantos: document.querySelectorAll("[data-mch-list] > li").length, conMaule: nombres.some((n) => /Fundo del Maule/.test(n)), conRetiro: nombres.some((n) => /Fundos de Retiro/.test(n)), conNombreViejo: nombres.some((n) => /Río Liucura|Riberas del Liucura/.test(n)), conRioDeLiucura: nombres.some((n) => /Fundos del Río de Liucura/.test(n)), conVichuquen: nombres.some((n) => /Mirador de Vichuquén/.test(n)) };
+    return { cuantos: document.querySelectorAll("[data-mch-list] > li").length, conMaule: nombres.some((n) => /Fundos del Maule/.test(n)), conRetiro: nombres.some((n) => /Fundos de Retiro/.test(n)), conNombreViejo: nombres.some((n) => /Río Liucura|Riberas del Liucura/.test(n)), conRioDeLiucura: nombres.some((n) => /Fundos del Río de Liucura/.test(n)), conVichuquen: nombres.some((n) => /Mirador de Vichuquén/.test(n)) };
   });
   await p.goto(B + "#proyecto-fundo-del-maule", { waitUntil: "networkidle" });
   await p.waitForTimeout(1200);
