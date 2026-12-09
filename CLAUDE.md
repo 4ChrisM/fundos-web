@@ -206,7 +206,7 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   el nombre en mayúsculas espaciadas, adorno dorado y `lema` (frases de los logos del cliente). Un proyecto nuevo necesita
   su escena. Abajo: ubicación, texto, etiquetas y "Quiero información". Con la lista
   vacía la sección y su enlace del pie no se ven. Desde oct-2026 tiene los 10 proyectos del sitio actual del cliente:
-  Santo Domingo, Lago Rapel, Bucalemu, Talca, Retiro, San Fabián de Alico, Cobquecura, Río Liucura, Río Negro y Puerto
+  Santo Domingo, Lago Rapel, Bucalemu, Talca, Retiro, San Fabián de Alico, Cobquecura, Río Liucura (desde el 9-dic-2026 «Fundos del Río de Liucura», pedido del cliente), Río Negro y Puerto
   Montt (textos resumidos de su sitio; los nombres antiguos dentro de esos textos, como "Fundo Río Mar" o "La Gran
   Reserva", no se usan). La tarjeta de Retiro ya se llama **"Fundo del Maule"** (cliente, 8-dic-2026; `id` "retiro", sus
   fotos y su escena siguen igual): como es un nombre de marca, el emblema y la ficha lo muestran entero, sin "FUNDOS DE",
@@ -322,7 +322,7 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
 - **Proyectos por publicar** (pedido del cliente, 7-dic-2026: «prepara la publicación en la página web, siempre y cuando
   estén publicados dentro del propio CRM»): `porPublicar` del manifiesto tiene 8 proyectos con los nombres nuevos que eligió
   Chris (Santo Domingo, Altos de Rapel, Bosques de Bucalemu, Fundo del Maule (ex El Retiro; el 7-dic iba a ser «Copihue»),
-  Bosques de San Fabián, Riberas del Liucura, El Boldal, Mirador de Vichuquén). **Ninguno se ve hasta que Fundos 360° lo publica**: aparece cuando su disponibilidad llega con ese
+  Bosques de San Fabián, Fundos del Río de Liucura (ex Riberas del Liucura, 9-dic-2026), El Boldal, Mirador de Vichuquén). **Ninguno se ve hasta que Fundos 360° lo publica**: aparece cuando su disponibilidad llega con ese
   proyecto (allá, un proyecto privado no se informa). Entonces `sumarPublicados()` (main.js, dentro de `conDisponibilidad`,
   antes de `boot()`) carga su plano (`lib/planos/<id>.js`, uno por proyecto para no pesarle a quien no los ve; los escribe
   `tools/planos_fundos360.py`, sin la foto de El Boldal, que es de Google Earth), arma sus lotes desde el plano (todos
