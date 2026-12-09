@@ -128,7 +128,7 @@ async function abrir(browser, proyectos, viewport) {
   await p.screenshot({ path: "ux/publicados-ficha.png" });
   await p.goto(B + "#proyecto-mirador-vichuquen", { waitUntil: "networkidle" });
   await p.waitForTimeout(1200);
-  out.fichaVichuquen = await p.evaluate(() => { const f = document.querySelector("[data-mch-ficha]"); return f && f.open ? { titulo: f.querySelector(".mf-t").textContent, emblema: !!f.querySelector(".mf-emb svg path") } : null; });
+  out.fichaVichuquen = await p.evaluate(() => { const f = document.querySelector("[data-mch-ficha]"); return f && f.open ? { titulo: f.querySelector(".mf-t").textContent, logo: (f.querySelector(".mf-emb img.emb-logo") || {}).getAttribute?.("src") || null } : null; });
   errores.push(...a.logs);
   await a.ctx.close();
 

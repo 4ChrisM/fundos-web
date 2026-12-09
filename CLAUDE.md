@@ -199,18 +199,28 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   **el cliente pidió que sea sutil: nunca nombrar la marca anterior ni presentarlos como una línea aparte**, y cada uno se
   llama "Fundos de …". Tarjetas genéricas desde `masProyectos` del manifiesto (nombre, región, zona, descripción,
   `datos` (etiquetas), `paisaje` y `lat`, estado opcional; **sin precios ni plano ni 360°**, pedido del cliente) con "Quiero
-  información" por WhatsApp; en celular, franja que se desliza. **Diseño de emblema** (al cliente le gustaban los logos de sus proyectos, oct-2026): cada
-  tarjeta parte con un emblema crema dibujado en línea al estilo de esos logos (escena propia por proyecto en `EMB` de
-  `main.js`, por `id`: portón de piedra con olivo, lago con velero, costa con eucaliptos, torre de Talca, cipreses y
-  tractor, cordillera, roquerío, río con álamos, pescador en bote, alerce con helechos; arco de sol dorado), "FUNDOS DE",
-  el nombre en mayúsculas espaciadas, adorno dorado y `lema` (frases de los logos del cliente). Un proyecto nuevo necesita
-  su escena. Abajo: ubicación, texto, etiquetas y "Quiero información". Con la lista
+  información" por WhatsApp; en celular, franja que se desliza. Cada tarjeta parte con el **logo del proyecto** (ver «Logos
+  de los proyectos»). Abajo: ubicación, texto, etiquetas y "Quiero información". Con la lista
   vacía la sección y su enlace del pie no se ven. Desde oct-2026 tiene los 10 proyectos del sitio actual del cliente:
-  Santo Domingo, Lago Rapel, Bucalemu, Talca, Retiro, San Fabián de Alico, Cobquecura, Río Liucura (desde el 9-dic-2026 «Fundos del Río de Liucura», pedido del cliente), Río Negro y Puerto
+  Santo Domingo, Lago Rapel, Bucalemu, Talca, Retiro, San Fabián de Alico, Cobquecura, Río Liucura (desde el 9-dic-2026 «Fundos del Río de Liucura», pedido del cliente; Lago Rapel, Bucalemu y San Fabián de Alico se llaman como sus logos aprobados, «Altos de Rapel», «Bosques de Bucalemu» y «Bosques de San Fabián», desde el mismo día; sus `id` no cambian), Río Negro y Puerto
   Montt (textos resumidos de su sitio; los nombres antiguos dentro de esos textos, como "Fundo Río Mar" o "La Gran
   Reserva", no se usan). La tarjeta de Retiro ya se llama **"Fundos del Maule"** (cliente, 8-dic-2026 «Fundo del Maule», con «s» como su logo desde el 9-dic-2026; `id` "retiro", sus
-  fotos y su escena siguen igual): como es un nombre de marca, el emblema y la ficha lo muestran entero, sin "FUNDOS DE",
+  fotos siguen igual): como es un nombre de marca, la ficha lo muestra entero, sin "FUNDOS DE",
   igual que cuando se publique desde Fundos 360° (`porPublicar`).
+- **Logos de los proyectos** (los 15, aprobados por el equipo de Fundos el 9-dic-2026 en el artefacto «Logos de los
+  proyectos», con la línea gráfica de los cuatro que ya tenía el cliente: Puerto Varas, Malalcahuello, Marchigüe y Fundos
+  del Maule): `assets/logos/<id>.svg` en tinta y oro (#12301B, #A8812E) para fondos claros y `assets/logos/crema/` para
+  oscuros, recortados a lo que dibujan. **Generados, no editarlos a mano**: `python3 tools/logos/construir.py [ids]`
+  (fontTools; Node con Playwright mide cada logo; `npx svgo` los deja livianos, 122 KB gzip los 15). Lo que lleva cada uno
+  (línea de arriba, nombre, adorno, lema) está en `tools/logos/proyectos.py`; los dibujos de los cuatro del cliente salen de
+  `tools/logos/originales/` vectorizados por `originales.py` (`emblemas-originales.json`) y los nuevos, de `escenas.py`;
+  el arco va solo donde el original lo tiene (el círculo de Malalcahuello, el sol de Maule). En `main.js`, `LOGO(id, crema)`
+  pone la imagen (`LOGOS` = los que existen, `LOGO_DE` = el archivo de un `id` que no es el del logo, como `lago-rapel` →
+  `altos-de-rapel` o un proyecto publicado desde Fundos 360° con el de su tarjeta); van en la galería de «Fundos en todo
+  Chile», en la ficha de un proyecto sin fotos, en `.mp-card` (sin mapa) y en «Cotiza también…» sin foto. Recorridos
+  (`4ChrisM/fundos-os`) los lee de aquí, igual que las fotos: si un logo cambia o se agrega uno, cambia también allá
+  (`recorridos/lib/logos.ts`). Un proyecto nuevo necesita su entrada en `proyectos.py`, su escena en `escenas.py` y
+  correr `construir.py`; sin logo, la tarjeta muestra su nombre.
 - **Mapa "Fundos en todo Chile"** (`[data-mch]` en `#mas-proyectos`, `initMapaChile`; pedido del cliente: "jugar con la
   latitud"; es toda la pestaña Proyectos). Historia: el cliente descartó Chile acostado ("no es representativo") y el
   fondo negro ("opacaba la figura del país"), eligió la paleta **Arena** y después pasó por una "sala de cine" (Chile
@@ -223,15 +233,15 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   `lib/mapa-chile.js`, **generado** por `tools/mapa_chile_build.py` (límites de la BCN vía github.com/fcortes/Chile-GeoJSON,
   simplificados con shapely, proyección equirectangular `proy`). A la derecha, la **galería de norte a sur agrupada por
   región** (`.mch-row`, `.mch-grupo`; 3 columnas en computador, 2 en celular), mitad y mitad con el mapa. Al bajar se marca
-  el fundo que está a media pantalla (punto, nombre y región). **Todas las tarjetas llevan emblema dibujado** (escenas en
-  `EMB` a partir de los logos del cliente), los tres con plano con el sello "Plano y recorrido 360°"; al pasar el mouse la
+  el fundo que está a media pantalla (punto, nombre y región). **Todas las tarjetas llevan el logo del proyecto** (ver «Logos
+  de los proyectos»), los tres con plano con el sello "Plano y recorrido 360°" sobre el borde de arriba; al pasar el mouse la
   tarjeta se eleva con borde dorado y "Ver ficha". Tocar una tarjeta, un punto o un nombre del mapa abre la **ficha en una
   ventana sobre la página** (`<dialog>` con `showModal`, `[data-mch-ficha]`, pedido del cliente: "que muestre todo el
   proyecto"), con **flechas a los costados** (`.mf-flecha`, en los márgenes en computador y abajo en celular), flechas del
   teclado, deslizar la foto en celular y "Anterior/Siguiente" al final para pasar por los 13 fundos; se cierra con ×,
   Escape o tocando fuera, y "Ver lotes" y "Cotizar" la cierran antes de ir (a Inicio). Estilo oscuro con las clases
   `.py-*` (foto grande con el nombre, miniaturas, franja de datos, características con íconos, "Cerca de tu parcela" y
-  acciones; sin fotos, el emblema en un recuadro crema). Fotos con miniaturas (`galeria` del proyecto en el manifiesto,
+  acciones; sin fotos, el logo en un recuadro crema). Fotos con miniaturas (`galeria` del proyecto en el manifiesto,
   armadas por `tools/galeria_build.py` en `assets/img/galeria/`; **fotos en grande** (pedido del cliente, oct-2026): "Ver en
   grande" en la foto (`.py-zoom`, o tocar la foto) abre `Visor` de `main.js`, un `<dialog class="vz">` a pantalla completa
   con flechas, teclado, deslizar (y hacia abajo cierra) y Escape; usa `grande` de cada foto (`<proyecto>-<n>-xl.webp`,
@@ -241,7 +251,7 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   "NN. Nombre.webp" (el número da el orden; `ALIAS` del script reconoce el fundo), convertidas y borradas de la rama; los
   títulos (`alt`) se escribieron a mano según lo que se ve en cada foto (por confirmar con el cliente). Los 3 con plano
   muestran descripción, datos (desde, disponibles, 5.000 m², reserva), destacados, cercanías y "Ver lotes y precios" /
-  "Cotizar" / "Recorrido 360°" (al mapa del entorno) / "Descubre el entorno" (`entorno` del proyecto); los de `masProyectos`, emblema, lema, etiquetas y "Quiero
+  "Cotizar" / "Recorrido 360°" (al mapa del entorno) / "Descubre el entorno" (`entorno` del proyecto); los de `masProyectos`, lema, etiquetas y "Quiero
   información" por WhatsApp / "Agendar una conversación". Un punto por proyecto (dorado los 3 con plano: lat/lon del
   enlace `mapa` del manifiesto; claros los de `masProyectos`: `lat`/`lon` aproximados); la región sale de dónde cae el
   punto. Sin `lib/mapa-chile.js`, las tarjetas van en la grilla simple (`[data-mp-list]`, `mpCard`). Crédito "Chile
@@ -334,9 +344,9 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   `comercial()`/`partesNombre()` (la misma regla de Fundos 360°, `lib/nombreProyecto.ts`): un nombre de marca va tal cual
   («Altos de Rapel»), uno con artículo lleva «Fundos» («Fundos El Boldal») y el resto «Fundos de»; `nombre` del proyecto es
   el corto (pestañas, formularios). Lotes que no se nombran con su número (Mirador de Vichuquén: «T12», «24-1»): `ln(l)`
-  con las `etiquetas` del plano. Sin recorrido 360°, el botón del plano se esconde. Hasta publicarse, las tarjetas viejas
-  («Fundos de Lago Rapel»…) siguen como están. El Boldal y Mirador de Vichuquén no tienen fotos: su ficha muestra su emblema
-  (escenas nuevas en `EMB`) y «Fotos del proyecto: próximamente». Prueba: `tools/pruebas/publicados.js` (simula la respuesta
+  con las `etiquetas` del plano. Sin recorrido 360°, el botón del plano se esconde. Hasta publicarse, sus tarjetas de «Fundos en todo
+  Chile» siguen como están (con el nombre nuevo y su logo). El Boldal y Mirador de Vichuquén no tienen fotos: su ficha
+  muestra su logo y «Fotos del proyecto: próximamente», y en «Cotiza también…» va el logo en crema. Prueba: `tools/pruebas/publicados.js` (simula la respuesta
   de Fundos 360°).
 - **Crédito directo por proyecto** (pedido del cliente, 8-dic-2026, con la propuesta comercial «Cotización y Crédito
   Directo - Fundo Del Maule»): un proyecto puede traer `credito` en el manifiesto (`{ pie: 0.5, opciones: [{ cuotas: 24,
