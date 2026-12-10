@@ -22,7 +22,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     const n = await pg.evaluate(() => [document.querySelector("[data-sd-count]").textContent, !!document.querySelector("[data-sd-media] video"), location.hash]);
     await pg.click("[data-sd-visit]"); await W(1500);
     const after = await pg.evaluate(() => [document.querySelector("[data-sdialog]").open, location.hash, Math.round(document.getElementById("visita").getBoundingClientRect().top), Math.round(document.querySelector("[data-visit]").getBoundingClientRect().top)]);
-    await pg.goto("http://127.0.0.1:8765/#equipo-6", { waitUntil: "networkidle" }); await W(1200);
+    await pg.goto("http://127.0.0.1:8765/#equipo-5", { waitUntil: "networkidle" }); await W(1200);
     const deep = await pg.evaluate(() => [document.querySelector("[data-sdialog]").open, document.querySelector("[data-sd-count]").textContent]);
     console.log(w, JSON.stringify({ a, v, n, after, deep }), errs.join(" / ") || "no errors");
     await pg.context().close();

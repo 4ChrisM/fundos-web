@@ -20,7 +20,7 @@ Se corren desde una carpeta temporal porque guardan capturas (`ux/*.png`). Cada 
 | `accesibilidad.js` | Foco, `aria-*`, pestañas, movimiento reducido, ficha del fundo con el teclado, formulario |
 | `rendimiento.js` | Fuentes propias, plano diferido, animaciones en pausa, sin JavaScript |
 | `anchos.js` | Sin desborde horizontal de 320 a 1920 px |
-| `equipo.js` | Tarjetas y ficha de cada persona, video del saludo, "Agendar con…", enlace `#equipo-6` |
+| `equipo.js` | Tarjetas y ficha de cada persona, video del saludo, "Agendar con…", enlace `#equipo-5` |
 | `plano-en-pantalla.js` | Alto del plano + chips en distintas pantallas (debe terminar dentro del alto visible) |
 | `pestanas.js` | "Todo sobre tu compra": pestañas, teclado, enlaces `#tu-casa`/`#portal`/`#preguntas`, indicador de sección, carruseles |
 | `testimonios.js` | Videos de testimonios (Inicio) y After Office (Equipo): portada y "Ver video", reproducción, uno a la vez, pausa al cambiar de pestaña y celular sin desborde |
