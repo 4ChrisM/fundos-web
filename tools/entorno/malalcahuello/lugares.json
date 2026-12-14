@@ -188,7 +188,10 @@
      -71.570849
     ]
    ],
-   "revisar": true
+   "revisar": true,
+   "video": {
+    "original": "entorno/malalcahuello/videos/SKI.CORRALCO.mp4"
+   }
   },
   {
    "id": "termas_malalcahuello",
@@ -226,7 +229,10 @@
    "nota": "Es un área administrada por Conaf. Antes de ir, revise en conaf.cl qué senderos están habilitados, porque a agosto de 2026 solo algunos estaban abiertos.",
    "destinoTxt": "hasta la guardería de Conaf, junto a la Ruta 181-CH",
    "llegada": "Guardería Conaf",
-   "revisar": true
+   "revisar": true,
+   "video": {
+    "original": "entorno/malalcahuello/videos/RESERVA.NACIONAL.MALALCAHUELLO.mp4"
+   }
   },
   {
    "id": "tunel_las_raices",
@@ -245,7 +251,10 @@
    "nota": "Se cruza camino a Malalcahuello. En invierno puede haber restricciones por nieve; revise el estado del camino.",
    "destinoTxt": "hasta la boca oriente del túnel, por la Ruta 181-CH",
    "llegada": "Boca oriente (peaje)",
-   "revisar": true
+   "revisar": true,
+   "video": {
+    "original": "entorno/malalcahuello/videos/Tunel.las.raices.mp4"
+   }
   },
   {
    "id": "laguna_galletue",
@@ -316,7 +325,10 @@
    "nota": "Se sale de Lonquimay por el camino a Troyo, pasando junto al aeródromo.",
    "destinoTxt": "hasta la laguna por la Ruta R-791 (camino a Troyo)",
    "llegada": "Laguna San Pedro",
-   "revisar": true
+   "revisar": true,
+   "video": {
+    "original": "entorno/malalcahuello/videos/LAGUNA.SAN.PEDRO.mp4"
+   }
   },
   {
    "id": "salto_alaska",
@@ -335,7 +347,10 @@
    "nota": "Se llega desde Lonquimay por la Ruta R-963, de ripio; algunos tramos son mejores con vehículo alto. Se cobra una entrada por vehículo.",
    "destinoTxt": "hasta el Salto Alaska por la Ruta R-963 (ripio)",
    "llegada": "Salto Alaska",
-   "revisar": true
+   "revisar": true,
+   "video": {
+    "original": "entorno/malalcahuello/videos/SALTO.ALASKA.WEB.mp4"
+   }
   },
   {
    "id": "salto_princesa",
@@ -427,7 +442,10 @@
    "texto": "Es la capital de la comuna del mismo nombre y la ciudad con más servicios del sector, con comercio y terminal de buses. Es la puerta de entrada a los parques nacionales Tolhuaca y Conguillío.",
    "destinoTxt": "hasta la Plaza de Armas",
    "llegada": "Plaza de Armas",
-   "revisar": true
+   "revisar": true,
+   "video": {
+    "original": "entorno/malalcahuello/videos/CURACAUTIN.mp4"
+   }
   },
   {
    "id": "hospital_lonquimay",

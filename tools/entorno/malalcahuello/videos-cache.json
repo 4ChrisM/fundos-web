@@ -1,0 +1,56 @@
+{
+ "corralco": {
+  "mp4": "assets/entorno/malalcahuello/videos/corralco.mp4",
+  "webm": "assets/entorno/malalcahuello/videos/corralco.webm",
+  "poster": "assets/entorno/malalcahuello/videos/corralco.webp",
+  "w": 1280,
+  "h": 720,
+  "dur": 10.0,
+  "audio": true
+ },
+ "reserva_malalcahuello": {
+  "mp4": "assets/entorno/malalcahuello/videos/reserva_malalcahuello.mp4",
+  "webm": "assets/entorno/malalcahuello/videos/reserva_malalcahuello.webm",
+  "poster": "assets/entorno/malalcahuello/videos/reserva_malalcahuello.webp",
+  "w": 1280,
+  "h": 720,
+  "dur": 10.0,
+  "audio": true
+ },
+ "tunel_las_raices": {
+  "mp4": "assets/entorno/malalcahuello/videos/tunel_las_raices.mp4",
+  "webm": "assets/entorno/malalcahuello/videos/tunel_las_raices.webm",
+  "poster": "assets/entorno/malalcahuello/videos/tunel_las_raices.webp",
+  "w": 1280,
+  "h": 720,
+  "dur": 10.0,
+  "audio": true
+ },
+ "laguna_san_pedro": {
+  "mp4": "assets/entorno/malalcahuello/videos/laguna_san_pedro.mp4",
+  "webm": "assets/entorno/malalcahuello/videos/laguna_san_pedro.webm",
+  "poster": "assets/entorno/malalcahuello/videos/laguna_san_pedro.webp",
+  "w": 1280,
+  "h": 720,
+  "dur": 10.0,
+  "audio": true
+ },
+ "salto_alaska": {
+  "mp4": "assets/entorno/malalcahuello/videos/salto_alaska.mp4",
+  "webm": "assets/entorno/malalcahuello/videos/salto_alaska.webm",
+  "poster": "assets/entorno/malalcahuello/videos/salto_alaska.webp",
+  "w": 1280,
+  "h": 720,
+  "dur": 10.0,
+  "audio": true
+ },
+ "curacautin": {
+  "mp4": "assets/entorno/malalcahuello/videos/curacautin.mp4",
+  "webm": "assets/entorno/malalcahuello/videos/curacautin.webm",
+  "poster": "assets/entorno/malalcahuello/videos/curacautin.webp",
+  "w": 1280,
+  "h": 720,
+  "dur": 10.0,
+  "audio": true
+ }
+}
