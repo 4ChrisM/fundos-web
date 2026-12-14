@@ -8,7 +8,7 @@ Pasos (cada uno se puede saltar si ya está hecho; los resultados quedan en cach
   --teselas   descarga el mosaico Sentinel-2 cloudless 2016 de EOX (CC BY 4.0) y arma las capas WebP
   --locales   igual que --teselas, pero desde imágenes ya descargadas (GetMap WMS de EOX en EPSG:3857, ver
               "original" en lugares.json): recorta cada capa de su bbox, la lleva a su tamaño y ajusta el color
-  --videos    convierte los videos del cliente ("video.original" en lugares.json, en tools/entorno/videos/) a
+  --videos    convierte los videos del cliente ("video.original" en lugares.json, en tools/entorno/[ID/]videos/) a
               MP4 H.264 + WebM VP9 de 1280 px (~2,5 Mb/s), a la mitad de cuadros, con audio, y una portada WebP
   --fotos     descarga las fotos de Wikimedia Commons (miniatura 1280 px) y las deja en assets/entorno/fotos/
   --rutas     calcula las rutas por camino con OSRM (router.project-osrm.org, datos © OpenStreetMap)
@@ -203,7 +203,9 @@ def videos(cfg):
     except ImportError:
         sys.exit("Falta ffmpeg: pip install imageio-ffmpeg")
     meta = leer("videos-cache.json", {})
-    dest = os.path.join(RAIZ, "assets/entorno/videos")
+    # Puerto Varas en assets/entorno/videos/; los otros proyectos en assets/entorno/ID/videos/
+    carpeta = "assets/entorno/%svideos" % (PROY + "/" if PROY else "")
+    dest = os.path.join(RAIZ, carpeta)
     os.makedirs(dest, exist_ok=True)
     for l in cfg["lugares"]:
         v = l.get("video")
@@ -236,8 +238,8 @@ def videos(cfg):
         im = Image.open(base + "-portada.png")
         im.save(base + ".webp", "WEBP", quality=78, method=6)
         os.remove(base + "-portada.png")
-        meta[l["id"]] = {"mp4": "assets/entorno/videos/%s.mp4" % l["id"], "webm": "assets/entorno/videos/%s.webm" % l["id"],
-                         "poster": "assets/entorno/videos/%s.webp" % l["id"], "w": im.width, "h": im.height,
+        meta[l["id"]] = {"mp4": "%s/%s.mp4" % (carpeta, l["id"]), "webm": "%s/%s.webm" % (carpeta, l["id"]),
+                         "poster": "%s/%s.webp" % (carpeta, l["id"]), "w": im.width, "h": im.height,
                          "dur": round(dur, 1), "audio": audio}
         print("   ->", ", ".join("%s %d KB" % (e, os.path.getsize(base + "." + e) // 1024) for e in ("mp4", "webm", "webp")))
     guardar("videos-cache.json", meta)

@@ -89,7 +89,12 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
     La coordenada que dio el cliente para **Malalcahuello está en el sector Lolén (comuna de Lonquimay)**, a 20 min de
     Lonquimay y 50 min del pueblo de Malalcahuello; el mapa incluye el pueblo y el volcán Batea Mahuida (pedido del
     cliente). En Marchigüe el nombre del sector no está confirmado. Todos los textos de lugares de estos dos mapas
-    llevan `"revisar": true` (por aprobar con el cliente) y no tienen videos ni fotos aún (la ficha usa el satelital).
+    llevan `"revisar": true` (por aprobar con el cliente) y no tienen fotos (la ficha usa el satelital). **Videos de
+    Malalcahuello** (dic-2026, tomas de dron del cliente de 10 s con texto incrustado): Corralco, Reserva Nacional
+    Malalcahuello, Túnel Las Raíces, Laguna San Pedro, Salto Alaska y Curacautín, en `assets/entorno/malalcahuello/videos/`
+    (`--videos` de otro proyecto escribe en `assets/entorno/ID/videos/`). Originales en el borrador privado de release
+    `videos-malalcahuello` (no publicarlo); se bajan a `tools/entorno/malalcahuello/videos/` y no van a `main`.
+    Recorridos los toma con `entorno3d.py malalcahuello --web <fundos-web> --solo-videos` (de `4ChrisM/fundos-os`).
     Fuera de la imagen el mapa muestra su borde reflejado y apagado (`img.espejo`) y `clampTo` deja pasar la vista un
     poco del borde (18 % del ancho, 30 % del alto): en estos dos la parcela y varios lugares quedan cerca del borde.
     Revisión: `tools/pruebas/entorno.js [ID]` (todos los lugares en los mismos 7 tamaños; correr también Puerto Varas).
