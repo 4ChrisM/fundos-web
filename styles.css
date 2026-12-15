@@ -1654,7 +1654,16 @@ html.js[data-vista="equipo"] [data-vista]:not([data-vista~="equipo"]) { display:
   animation: fadeUp 1s var(--ease-out) .9s both;
 }
 .pv-proys-k { margin-bottom: .6rem; font: 700 .66rem/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
-.pv-proys ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+/* Tira horizontal de una sola fila: la altura queda constante aunque se sumen proyectos publicados, así nunca tapa el hero */
+.pv-proys ul {
+  display: flex; gap: .6rem; margin: 0; padding: 0 0 .4rem; list-style: none;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin; scrollbar-color: rgba(200, 161, 101, .45) transparent;
+}
+.pv-proys li { flex: 0 0 clamp(228px, 22vw, 286px); scroll-snap-align: start; }
+.pv-proys ul::-webkit-scrollbar { height: 6px; }
+.pv-proys ul::-webkit-scrollbar-thumb { background: rgba(200, 161, 101, .45); border-radius: 999px; }
+.pv-proys ul::-webkit-scrollbar-track { background: transparent; }
 .pv-proys a {
   display: flex; align-items: center; gap: .8rem; height: 100%; padding: .5rem .9rem .5rem .5rem;
   border: 1px solid rgba(247, 245, 240, .2); border-radius: var(--r-md, 14px); color: var(--n050); text-decoration: none;
@@ -1668,7 +1677,6 @@ html.js[data-vista="equipo"] [data-vista]:not([data-vista~="equipo"]) { display:
 .pv-proys strong .pv-badge { margin: 0; padding: .22rem .45rem; font: 800 .54rem/1 var(--sans); }
 .pv-proys small { display: block; margin-top: .2rem; font-size: .76rem; line-height: 1.35; color: rgba(247, 245, 240, .74); }
 .pv-proys small b { font-weight: 700; color: var(--n050); font-variant-numeric: lining-nums; }
-@media (min-width: 720px) { .pv-proys ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pv-new { display: block; margin-top: .7rem; }
 .pv-new .pv-badge { margin-right: .5rem; padding: .26rem .5rem; font: 800 .58rem/1 var(--sans); vertical-align: .15em; }
 .pv-new strong { color: var(--n050); }
