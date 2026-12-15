@@ -6,13 +6,15 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
 "Estado y próximos pasos").
 
 ## Dónde está publicado
-- **Sitio público:** https://fundosinmobiliaria.com/ (GitHub Pages desde `main` de `4ChrisM/fundos-web`, dominio en
+- **Sitio público:** https://fundosinmobiliaria.com/ (GitHub Pages desde `main` de `Biplot/fundos-web`, dominio en
   `CNAME`). **Reemplaza al sitio de Squarespace** (decisión del cliente, oct-2026): DNS del dominio (Google Workspace / Squarespace Domains) con
-  los 4 registros A de GitHub Pages (185.199.108-111.153) y CNAME `www` → `4chrism.github.io`; los registros de correo
+  los 4 registros A de GitHub Pages (185.199.108-111.153) y CNAME `www` → `biplot.github.io`; los registros de correo
   (MX/TXT) no se tocan. Ya es el sitio oficial: sin `noindex` (salvo `vitrina.html`), con `robots.txt`, `sitemap.xml`,
   `canonical`. Antes vivió en `fundos.biplot.cl` (CNAME `fundos` de biplot.cl) y, hasta
   octubre 2026, en `Biplot/biplot` (`propuestas/fundos-inmobiliaria/`, con su historial; redirige a fundos.biplot.cl).
-- **Sistema del cliente:** Fundos 360° (`4ChrisM/fundos-os`, Next.js + Supabase, módulo de leads). Formulario y disponibilidad ya conectados (ver "Leads a Fundos 360°" y
+  Hasta el 15-12-2026 el repo era `4ChrisM/fundos-web` (las direcciones viejas redirigen; el CNAME `www` apuntaba a
+  `4chrism.github.io`).
+- **Sistema del cliente:** Fundos 360° (`Biplot/fundos-360`, Next.js + Supabase, módulo de leads). Formulario y disponibilidad ya conectados (ver "Leads a Fundos 360°" y
   "Disponibilidad desde Fundos 360°").
 - **Vista previa privada (artefacto de Claude):** https://claude.ai/artifact/NthH9NFHsid6PzqL8HN9wU
   (se actualiza con `tools/artefacto_build.py`, ver abajo). Ahí los recorridos 360° no se ven: el visor bloquea iframes.
@@ -94,7 +96,7 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
     Malalcahuello, Túnel Las Raíces, Laguna San Pedro, Salto Alaska y Curacautín, en `assets/entorno/malalcahuello/videos/`
     (`--videos` de otro proyecto escribe en `assets/entorno/ID/videos/`). Originales en el borrador privado de release
     `videos-malalcahuello` (no publicarlo); se bajan a `tools/entorno/malalcahuello/videos/` y no van a `main`.
-    Recorridos los toma con `entorno3d.py malalcahuello --web <fundos-web> --solo-videos` (de `4ChrisM/fundos-os`).
+    Recorridos los toma con `entorno3d.py malalcahuello --web <fundos-web> --solo-videos` (de `Biplot/fundos-360`).
     Fuera de la imagen el mapa muestra su borde reflejado y apagado (`img.espejo`) y `clampTo` deja pasar la vista un
     poco del borde (18 % del ancho, 30 % del alto): en estos dos la parcela y varios lugares quedan cerca del borde.
     Revisión: `tools/pruebas/entorno.js [ID]` (todos los lugares en los mismos 7 tamaños; correr también Puerto Varas).
@@ -223,7 +225,7 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   pone la imagen (`LOGOS` = los que existen, `LOGO_DE` = el archivo de un `id` que no es el del logo, como `lago-rapel` →
   `altos-de-rapel` o un proyecto publicado desde Fundos 360° con el de su tarjeta); van en la galería de «Fundos en todo
   Chile», en la ficha de un proyecto sin fotos, en `.mp-card` (sin mapa) y en «Cotiza también…» sin foto. Recorridos
-  (`4ChrisM/fundos-os`) los lee de aquí, igual que las fotos, y el plano comercial en PDF de Fundos 360° lleva una copia
+  (`Biplot/fundos-360`) los lee de aquí, igual que las fotos, y el plano comercial en PDF de Fundos 360° lleva una copia
   en vector: si un logo cambia o se agrega uno, cambia también allá (`recorridos/lib/logos.ts` y
   `python3 scripts/pdf/logos-proyectos.py <carpeta de fundos-web>`, que reescribe `lib/pdf/logosProyectos.ts`). Un proyecto nuevo necesita su entrada en `proyectos.py`, su escena en `escenas.py` y
   correr `construir.py`; sin logo, la tarjeta muestra su nombre.
@@ -322,11 +324,11 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   manda un POST `text/plain` (sin preflight, `keepalive`) a `fundos360.leads` del manifiesto (vacío = no se envía) con
   formulario, nombre, teléfono, correo, proyecto, lote, fecha, horario, mensaje, asesor pedido y la campaña (`utm_*`
   de la primera página, guardados en `sessionStorage` "fundos-utm"). Campo trampa `sitio_web` (`.hp`, fuera de la
-  vista) contra bots. Del lado de Fundos 360°: `app/api/leads/web/route.ts` de `4ChrisM/fundos-os` (solo acepta el
+  vista) contra bots. Del lado de Fundos 360°: `app/api/leads/web/route.ts` de `Biplot/fundos-360` (solo acepta el
   origen fundosinmobiliaria.com, crea el lead sin asignar con origen "Sitio web", no duplica el mismo teléfono en 10
   min). "Vende tu campo" y "Proveedores" no van al CRM de ventas.
 - **Disponibilidad desde Fundos 360°** (oct-2026, pedido del cliente: "solo la comercial y que no se filtre información"):
-  `GET fundos360.disponibilidad` del manifiesto (`app/api/planos/disponibilidad/route.ts` de `fundos-os`) devuelve por
+  `GET fundos360.disponibilidad` del manifiesto (`app/api/planos/disponibilidad/route.ts` de `fundos-360`) devuelve por
   proyecto solo los lotes disponibles `[n, precio, null]` con el **precio real, sin promociones** (pedido del cliente,
   28-oct-2026; el tercer lugar era el precio sin promoción y ahora llega siempre en null), los mismos lotes que el plano
   comercial; todo lo demás se ve vendido. El `<head>` de `index.html` la pide adelantada (`window.__fundosDisp`, misma URL); `main.js`
@@ -392,10 +394,10 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
 
 ## Planos: de dónde salen
 - **Desde oct-2026 son los planos comerciales de Fundos 360°** (pedido del cliente: "replicarlos tal cual"). Fundos 360°
-  (`4ChrisM/fundos-os`) los extrae de los PDF comerciales de Illustrator (`scripts/planos/extraer_planos_pdf.py` →
+  (`Biplot/fundos-360`) los extrae de los PDF comerciales de Illustrator (`scripts/planos/extraer_planos_pdf.py` →
   `lib/planos/datos.ts`): forma exacta de cada lote por su número, servidumbres, agua, camino principal, contorno, la foto
   satelital del PDF con su matriz, la leyenda de precios y qué lotes aparecían disponibles. Para traerlos:
-  `python3 tools/planos_fundos360.py <ruta a fundos-os>` (clonarlo al lado), que escribe `lib/planos.js` (coordenadas del
+  `python3 tools/planos_fundos360.py <ruta a fundos-360>` (clonarlo al lado), que escribe `lib/planos.js` (coordenadas del
   PDF en puntos; las curvas pasan a tramos rectos para "Tu casa"), copia las fotos a `assets/planos/` y **reescribe en
   `lib/manifest.js` las `categorias` (colores y precios de la leyenda) y los `lotes` (disponible/vendida)** de cada
   proyecto. Volver a correrlo cuando Fundos 360° extraiga PDF nuevos; no editar esos bloques a mano.

@@ -39,7 +39,9 @@ Desde 2024 los dominios comprados con Google se administran en **Squarespace Dom
 | A     | @    | 185.199.109.153   |
 | A     | @    | 185.199.110.153   |
 | A     | @    | 185.199.111.153   |
-| CNAME | www  | 4chrism.github.io |
+| CNAME | www  | biplot.github.io  |
+
+(Hasta el 15-12-2026 el repo estaba en la cuenta 4ChrisM y este CNAME apuntaba a `4chrism.github.io`.)
 
 5. Avisar: recién ahí se fusiona el cambio en `main`. Los DNS tardan de minutos a unas horas en propagarse.
 6. En Squarespace se puede cancelar el **plan del sitio web** cuando el nuevo esté funcionando, pero **no el dominio**.

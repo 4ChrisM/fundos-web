@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Planos comerciales desde Fundos 360° (4ChrisM/fundos-os).
+"""Planos comerciales desde Fundos 360° (Biplot/fundos-360).
 
 Fundos 360° extrae cada plano de su PDF comercial (Illustrator, vectorial) con
 scripts/planos/extraer_planos_pdf.py y lo deja en lib/planos/datos.ts: la forma exacta de
@@ -18,7 +18,7 @@ aparecían disponibles (y a qué precio). Este script lo trae a la web tal cual:
 Las curvas (C) se pasan a tramos rectos para que "Tu casa" y el acceso lean los lotes como
 polígonos (M/L/Z). Uso:
 
-  python3 tools/planos_fundos360.py [ruta/a/fundos-os]     (por defecto ../fundos-os)
+  python3 tools/planos_fundos360.py [ruta/a/fundos-360]     (por defecto ../fundos-360, o ../fundos-os si es un clon antiguo)
 """
 import json
 import re
@@ -30,7 +30,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 # Fondos que no pueden ir al sitio: la de El Boldal es una captura de Google Earth (sus términos no permiten usarla en
 # un sitio comercial); ese plano va sin foto.
 SIN_FONDO_WEB = {"el-boldal"}
-OS = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ.parent / "fundos-os"
+OS = Path(sys.argv[1]) if len(sys.argv) > 1 else next(
+    (p for p in (RAIZ.parent / "fundos-360", RAIZ.parent / "fundos-os") if p.exists()), RAIZ.parent / "fundos-360")
 
 
 def constante(fuente, nombre):
@@ -102,7 +103,7 @@ def aplanar(d, pasos=6):
 def main():
     datos = OS / "lib" / "planos" / "datos.ts"
     if not datos.exists():
-        sys.exit("No existe " + str(datos) + " (clona 4ChrisM/fundos-os al lado de este repo o pasa su ruta)")
+        sys.exit("No existe " + str(datos) + " (clona Biplot/fundos-360 al lado de este repo o pasa su ruta)")
     fuente = datos.read_text(encoding="utf-8")
     planos = constante(fuente, "PLANOS")
     categorias = constante(fuente, "CATEGORIAS_PRECIO")
@@ -154,7 +155,7 @@ def main():
         print(pid + ": lib/planos/" + pid + ".js")
 
     js = (
-        "/* Planos comerciales de Fundos — GENERADO por tools/planos_fundos360.py desde Fundos 360° (4ChrisM/fundos-os,\n"
+        "/* Planos comerciales de Fundos — GENERADO por tools/planos_fundos360.py desde Fundos 360° (Biplot/fundos-360,\n"
         "   lib/planos/datos.ts, extraído de los PDF comerciales de cada proyecto). No editar a mano.\n"
         "   Coordenadas del PDF (puntos): lotes por número {d, l, r} (forma, marcador del número, holgura), servidumbres,\n"
         "   agua (`trazo` = estero dibujado como línea), camino principal y la foto satelital del PDF (`fondo.matriz`\n"
