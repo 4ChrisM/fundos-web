@@ -12,8 +12,9 @@ Toda la interfaz y los textos van en **español de Chile**. Lee también `README
   (MX/TXT) no se tocan. Ya es el sitio oficial: sin `noindex` (salvo `vitrina.html`), con `robots.txt`, `sitemap.xml`,
   `canonical`. Antes vivió en `fundos.biplot.cl` (CNAME `fundos` de biplot.cl) y, hasta
   octubre 2026, en `Biplot/biplot` (`propuestas/fundos-inmobiliaria/`, con su historial; redirige a fundos.biplot.cl).
-  Hasta el 15-12-2026 el repo era `4ChrisM/fundos-web` (las direcciones viejas redirigen; el CNAME `www` apuntaba a
-  `4chrism.github.io`).
+  Hasta el 15-12-2026 el repo era `4ChrisM/fundos-web` (las direcciones viejas redirigen). **Pendiente**: el CNAME `www`
+  sigue apuntando a `4chrism.github.io`; hay que cambiarlo a `biplot.github.io` en Squarespace Domains (no es urgente:
+  los dos llevan a GitHub Pages).
 - **Sistema del cliente:** Fundos 360° (`Biplot/fundos-360`, Next.js + Supabase, módulo de leads). Formulario y disponibilidad ya conectados (ver "Leads a Fundos 360°" y
   "Disponibilidad desde Fundos 360°").
 - **Vista previa privada (artefacto de Claude):** https://claude.ai/artifact/NthH9NFHsid6PzqL8HN9wU
